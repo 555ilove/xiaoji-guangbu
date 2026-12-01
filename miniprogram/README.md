@@ -1,4 +1,4 @@
-# 日子有迹 · 微信小程序
+# 小迹光簿 · 微信小程序
 
 这是原生微信小程序工程，不依赖浏览器 DOM。当前默认使用本地存储和本地文件系统，可以直接在开发者工具中体验；配置 AppID、云环境和影视目录接口后可以继续上线。
 
@@ -14,7 +14,7 @@
 - 欢迎进入与个人称呼
 - 首页最近记录与追更提醒
 - 生活瞬间：多图/视频、本地文件保存、心情、地点、标签和珍藏
-- 观影手记：演示目录搜索、状态、集数、追更日期与提醒
+- 观影手记：TMDB 电影与剧集搜索、Bangumi 番剧归档搜索、状态、集数、追更日期与提醒
 - 训练日志：模板、逐组数据、组类型、RPE、休息、容量和有氧
 - 资料库搜索与状态/心情筛选
 - 详情、编辑、删除
@@ -24,10 +24,11 @@
 
 1. 在开发者工具中开通云开发，创建环境。
 2. 将环境 ID 填入 `config.js` 的 `cloudEnv`。
-3. 在云开发控制台创建 `entries` 集合，并按 `_openid` 设置仅创建者可读写。
-4. 右键上传 `cloudfunctions/login`、`cloudfunctions/catalog`、`cloudfunctions/reminder`。
-5. 为 `catalog` 云函数配置 `TMDB_READ_TOKEN` 环境变量。
-6. 在云函数控制台配置 `reminder` 定时触发器和微信订阅消息模板。
+3. 创建 `rizhi_users`、`rizhi_entries`、`rizhi_media`、`rizhi_subscriptions`、`rizhi_config` 和 `rizhi_catalog_cache` 集合。
+4. 上传 `cloudfunctions/api`、`cloudfunctions/catalog`、`cloudfunctions/bangumi` 和 `cloudfunctions/reminder`。
+5. 为 `catalog` 云函数配置 `TMDB_READ_TOKEN`、`TMDB_API_KEY`，或在 `rizhi_config/tmdb` 中保存 TMDB 凭据。
+6. Bangumi 默认读取云函数内置的真实归档索引，不需要实时 API。只有设置 `BANGUMI_LIVE_FALLBACK=true` 时才会在归档无结果后请求实时 API。
+7. 在云函数控制台配置 `reminder` 定时触发器和微信订阅消息模板。
 
 当前个人版默认不启用云同步，数据保存在当前微信设备。正式多设备同步还需要把 `entries` 和媒体文件接入云数据库、云存储；不要把云函数返回的 OpenID 暴露到前端页面。
 

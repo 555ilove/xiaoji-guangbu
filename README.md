@@ -9,7 +9,7 @@
 - 训练日志：力量训练逐组记录、有氧记录、容量和估算 1RM
 - 日常账本：收入、支出、分类和月度汇总
 - 数据概览：阶段统计、备份、导入和云端同步
-- 影视搜索：支持 TMDB 官方 API，并提供无凭据时的演示目录
+- 影视搜索：支持 TMDB 官方 API；番剧另有 31,431 条 Bangumi 归档目录，网络受限时也能返回真实资料
 
 ## 技术结构
 
@@ -35,6 +35,8 @@ tests/             小程序和前后端测试
 
 影视目录需要 `TMDB_READ_TOKEN` 或 `TMDB_API_KEY`。推荐把凭据配置为云函数环境变量；也可以仅由云函数读取数据库集合 `rizhi_config` 中的 `tmdb` 文档。密钥不能写入小程序客户端或提交到公开仓库。
 
+`cloudfunctions/bangumi` 自带 2026-11-24 的 Bangumi 动画归档索引，不依赖 `api.bgm.tv` 的实时连通性。默认查询归档；需要优先补充归档之外的新条目时，可以设置 `BANGUMI_LIVE_FALLBACK=true`，并通过 `BANGUMI_BASE_URL` 指向可访问的官方 API 或自建中转。
+
 ### Node.js 后端
 
 ```powershell
@@ -55,11 +57,12 @@ node tests/miniprogram_static_test.cjs
 node tests/miniprogram_logic_test.cjs
 node tests/miniprogram_backend_test.cjs
 node tests/miniprogram_cloud_client_test.cjs
+node tests/bangumi_archive_test.cjs
 ```
 
 ## 数据来源
 
-电影和剧集资料可通过 TMDB 官方 API 获取，番剧同时支持 Bangumi v0 官方 API 作为补充来源。使用时需遵守各平台 API 条款并保留相应署名。仓库不包含任何 API Token、用户数据库或上传的私人附件。
+电影和剧集资料可通过 TMDB 官方 API 获取。番剧资料来自 [Bangumi 官方公开归档](https://github.com/bangumi/Archive)，并通过 [Bangumi-Archive-Excel](https://github.com/awujiana/Bangumi-Archive-Excel) 的 CC BY-SA 4.0 分片数据和 [时光番库](https://github.com/tuotuogehh/anime-archive) 的公共 API 快照补充简介与封面。Bangumi 归档索引位于 `cloudfunctions/bangumi/data/`，详细来源记录在其中的 `SOURCE.json`。使用时需遵守各平台条款并保留相应署名。仓库不包含任何 API Token、用户数据库或上传的私人附件。
 
 This product uses the TMDB API but is not endorsed or certified by TMDB.
 
