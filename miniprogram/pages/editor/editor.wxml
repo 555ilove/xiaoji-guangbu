@@ -1,7 +1,7 @@
 <import src="/templates/chrome.wxml"/>
 <view class="editor-page page-enter">
-  <view class="sheet-surface" style="margin-top: {{chrome.bottom}}px">
-    <template is="sheet-header" data="{{title: editing ? '编辑手记' : '记一笔'}}"/>
+  <view class="sheet-surface">
+    <template is="sheet-header" data="{{title: editing ? '编辑手记' : '记一笔', chrome: chrome}}"/>
 
 
   <view class="editor-body">
@@ -186,11 +186,11 @@
             <text class="selected-title">{{movie.selected.title}}</text>
             <text class="selected-original">{{movie.selected.originalTitle}}</text>
             <text class="selected-facts">{{movie.selected.year}} · {{movie.selected.region}} · {{movie.selected.runtime}}</text>
-            <view class="selected-actions">
-              <text class="matched">已匹配</text>
-              <button bindtap="clearMovie">更换作品</button>
-            </view>
           </view>
+        </view>
+        <view class="selected-actions">
+          <text class="matched">已匹配作品资料</text>
+          <button bindtap="clearMovie">更换作品</button>
         </view>
         <button class="detail-toggle" bindtap="toggleMovieDetails">
           <text>{{movie.showDetails ? '收起作品资料' : '查看自动获取的作品资料'}}</text>
@@ -200,15 +200,21 @@
           <view class="tag-wrap">
             <text wx:for="{{movie.selected.genres}}" wx:key="*this">{{item}}</text>
           </view>
-          <text class="overview">{{movie.selected.overview}}</text>
-          <text class="cast">主要演职员 · {{movie.selected.castText}}</text>
+          <view wx:if="{{movie.selected.overview}}" class="catalog-copy">
+            <text class="catalog-section-label">作品简介</text>
+            <text class="overview">{{movie.selected.overview}}</text>
+          </view>
+          <view wx:if="{{movie.selected.castText}}" class="catalog-copy">
+            <text class="catalog-section-label">主要演职员</text>
+            <text class="cast">{{movie.selected.castText}}</text>
+          </view>
         </view>
       </view>
       <view wx:else class="catalog-empty">
         <text class="catalog-empty-mark">◎</text>
         <view>
           <text>输入作品名称，自动填入资料</text>
-          <text>也可以直接手填片名；网络接口接入后会自动获取真实封面。</text>
+          <text>也可以直接手填片名，搜索后会带入真实封面、简介和更新时间。</text>
         </view>
       </view>
 

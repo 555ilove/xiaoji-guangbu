@@ -14,8 +14,8 @@ const USER_AGENT = 'XiaojiGuangbu/1.0 (https://github.com/555ilove/xiaoji-guangb
 let catalogSnapshot = null;
 let detailsSnapshot = null;
 let scheduleSnapshot = null;
-let scheduleCheckedAt = 0;
 let catalogIndex = null;
+let cloudSdk = null;
 
 const FORMAT_LABELS = {
   1: 'TV 动画',
@@ -122,24 +122,51 @@ function downloadBrotliJson(url, timeoutMs = 1200) {
   });
 }
 
+function cloudDatabase() {
+  if (!cloudSdk) {
+    cloudSdk = require('wx-server-sdk');
+    cloudSdk.init({ env: cloudSdk.DYNAMIC_CURRENT_ENV });
+  }
+  return cloudSdk.database();
+}
+
+async function cachedSchedule() {
+  if (process.env.BANGUMI_DISABLE_REMOTE_SCHEDULE === 'true') return null;
+  try {
+    const result = await cloudDatabase()
+      .collection('rizhi_catalog_cache')
+      .doc('bangumi_schedule')
+      .get();
+    const schedule = result.data && result.data.schedule;
+    return schedule && schedule.items ? schedule : null;
+  } catch {
+    return null;
+  }
+}
+
 async function scheduleData() {
   const embedded = embeddedScheduleData();
-  if (
-    process.env.BANGUMI_DISABLE_REMOTE_SCHEDULE === 'true'
-    || Date.now() - scheduleCheckedAt < 6 * 60 * 60 * 1000
-  ) {
-    return scheduleSnapshot || embedded;
-  }
-  scheduleCheckedAt = Date.now();
-  try {
-    const remote = await downloadBrotliJson(REMOTE_SCHEDULE_URL);
-    if (remote && remote.items && Number(remote.count) > 1000) {
-      scheduleSnapshot = remote;
-    }
-  } catch {
-    scheduleSnapshot = embedded;
-  }
+  if (scheduleSnapshot) return scheduleSnapshot;
+  scheduleSnapshot = await cachedSchedule() || embedded;
   return scheduleSnapshot;
+}
+
+async function refreshRemoteSchedule() {
+  const remote = await downloadBrotliJson(REMOTE_SCHEDULE_URL, 7000);
+  if (!remote || !remote.items || Number(remote.count) < 1000) {
+    throw new Error('远程 Bangumi 日程格式无效');
+  }
+  await cloudDatabase()
+    .collection('rizhi_catalog_cache')
+    .doc('bangumi_schedule')
+    .set({
+      data: {
+        schedule: remote,
+        updatedAt: new Date().toISOString()
+      }
+    });
+  scheduleSnapshot = remote;
+  return remote;
 }
 
 function normalizeText(value) {
@@ -584,6 +611,15 @@ async function getLiveDetails(catalogId) {
 
 exports.main = async event => {
   try {
+    if (event.Type === 'Timer' || event.action === 'refreshSchedule') {
+      const schedule = await refreshRemoteSchedule();
+      return {
+        ok: true,
+        source: 'bangumi-schedule-sync',
+        count: schedule.count,
+        updatedAt: schedule.generatedAt
+      };
+    }
     const data = catalogData();
     await scheduleData();
     if (event.action === 'status') {

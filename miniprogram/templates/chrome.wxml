@@ -9,7 +9,7 @@
   </view>
 </template>
 <template name="sheet-header">
-  <view class="sheet-bar">
+  <view class="sheet-bar" style="padding-top: {{chrome.bottom}}px;">
     <text>{{title}}</text>
     <button class="sheet-close" bindtap="closeSheet" aria-label="关闭">×</button>
   </view>

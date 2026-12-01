@@ -53,17 +53,30 @@ Page({
       };
     } else if (entry.kind === 'movie') {
       const catalog = entry.catalog || {};
+      const totalEpisodes = entry.totalEpisodes || catalog.totalEpisodes || '';
+      const watchedEpisodes = Number(entry.episode) || 0;
+      const progressPercent = totalEpisodes
+        ? Math.min(100, Math.max(0, Math.round(watchedEpisodes / Number(totalEpisodes) * 100)))
+        : 0;
       base.meta = {
         catalog: {
           ...catalog,
           posterStyle: posterStyle(catalog.tone),
-          castText: (catalog.cast || []).join(' / ')
+          castText: (catalog.cast || []).join(' / '),
+          genres: Array.isArray(catalog.genres) ? catalog.genres : [],
+          factText: [
+            entry.format || catalog.format,
+            catalog.year,
+            catalog.region,
+            catalog.runtime
+          ].filter(Boolean).join(' · ')
         },
         statusText: format.normalizeStatus(entry.status),
-        progressText: entry.episode ? `看到第 ${entry.episode}${entry.totalEpisodes ? ` / ${entry.totalEpisodes}` : ''} 集` : '',
+        progressText: entry.episode ? `看到第 ${entry.episode}${totalEpisodes ? ` / ${totalEpisodes}` : ''} 集` : '',
+        progressPercent,
         nextAirText: format.airTimeText(entry.nextAirAt),
         nextEpisodeText: entry.nextEpisode ? `下一集 · 第 ${entry.nextEpisode} 集` : '下一集',
-        canAdvance: ['剧集', '番剧'].includes(entry.format) && ['在看', '追更中'].includes(entry.status) && (!entry.totalEpisodes || Number(entry.episode || 0) < Number(entry.totalEpisodes))
+        canAdvance: ['剧集', '番剧'].includes(entry.format) && ['在看', '追更中'].includes(entry.status) && (!totalEpisodes || watchedEpisodes < Number(totalEpisodes))
       };
     } else if (entry.kind === 'ledger') {
       base.meta = { direction: ledger.directionName(entry.direction), amount: ledger.signedAmount(entry) };

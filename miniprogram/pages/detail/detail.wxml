@@ -1,13 +1,13 @@
 <import src="/templates/chrome.wxml"/>
 <view class="page detail-page page-enter" wx:if="{{entry}}">
-  <view class="sheet-surface" style="margin-top: {{chrome.bottom}}px">
-    <template is="sheet-header" data="{{title: typeLabel}}"/>
+  <view class="sheet-surface">
+    <template is="sheet-header" data="{{title: typeLabel, chrome: chrome}}"/>
 
-  <view class="detail-heading">
+  <view wx:if="{{entry.kind !== 'movie'}}" class="detail-heading">
     <text class="detail-time">{{entry.date}}　{{entry.time}}</text>
     <text class="detail-title">{{entry.title}}</text>
   </view>
-  <image wx:if="{{entry.kind !== 'ledger' && (entry.kind !== 'moment' || !meta.attachments.length)}}" class="detail-art" src="{{heroCover}}" mode="aspectFill"></image>
+  <image wx:if="{{entry.kind !== 'ledger' && entry.kind !== 'movie' && (entry.kind !== 'moment' || !meta.attachments.length)}}" class="detail-art" src="{{heroCover}}" mode="aspectFill"></image>
   <view class="detail-body">
     <block wx:if="{{entry.kind === 'moment'}}">
       <view wx:if="{{meta.attachments.length}}" class="moment-gallery count-{{meta.attachments.length}}">
@@ -46,20 +46,50 @@
     </block>
 
     <block wx:elif="{{entry.kind === 'movie'}}">
-      <view class="movie-card glass">
-        <view class="movie-main">
-          <view class="movie-poster" style="{{meta.catalog.posterStyle}}">
+      <view class="movie-hero" style="{{meta.catalog.posterStyle}}">
+        <image
+          wx:if="{{meta.catalog.coverUrl}}"
+          class="movie-hero-backdrop"
+          src="{{meta.catalog.coverUrl}}"
+          mode="aspectFill"
+        ></image>
+        <view class="movie-hero-shade"></view>
+        <view class="movie-hero-main">
+          <view class="movie-poster-large">
             <image wx:if="{{meta.catalog.coverUrl}}" src="{{meta.catalog.coverUrl}}" mode="aspectFill"></image>
             <text wx:else>{{meta.catalog.posterMark || '影'}}</text>
           </view>
-          <view class="movie-copy">
-            <text class="movie-kicker">{{entry.format}} · {{meta.catalog.year}}</text>
+          <view class="movie-hero-copy">
+            <text class="movie-date">{{entry.date}}　{{entry.time}}</text>
+            <text class="movie-hero-title">{{entry.title}}</text>
             <text class="movie-original">{{meta.catalog.originalTitle || entry.title}}</text>
-            <text class="movie-facts">{{meta.catalog.region}} · {{meta.catalog.runtime}}</text>
-            <view class="movie-status-row">
-              <text>{{meta.statusText}}</text>
-              <text wx:if="{{meta.progressText}}">{{meta.progressText}}</text>
+            <text class="movie-facts">{{meta.catalog.factText}}</text>
+            <view class="movie-rating-row">
+              <view wx:if="{{meta.catalog.externalRating}}" class="movie-score">
+                <text>{{meta.catalog.externalRating}}</text>
+                <text>{{meta.catalog.ratingSource || meta.catalog.providerLabel}}</text>
+              </view>
+              <view wx:if="{{meta.catalog.totalEpisodes}}" class="movie-score">
+                <text>{{meta.catalog.totalEpisodes}}</text>
+                <text>总集数</text>
+              </view>
+              <view class="movie-score">
+                <text>{{meta.statusText}}</text>
+                <text>观看状态</text>
+              </view>
             </view>
+          </view>
+        </view>
+      </view>
+
+      <view class="movie-info glass">
+        <view wx:if="{{meta.progressText}}" class="watch-progress">
+          <view class="watch-progress-head">
+            <text>观看进度</text>
+            <text>{{meta.progressText}}</text>
+          </view>
+          <view class="watch-progress-track">
+            <view style="width: {{meta.progressPercent}}%"></view>
           </view>
         </view>
         <view wx:if="{{meta.nextAirText}}" class="next-air">
@@ -70,9 +100,16 @@
           </view>
           <text>{{entry.reminder ? '提醒已开启' : '未开启提醒'}}</text>
         </view>
-        <view wx:if="{{meta.catalog.overview}}" class="movie-overview">
+        <view wx:if="{{meta.catalog.genres.length}}" class="movie-tags">
+          <text wx:for="{{meta.catalog.genres}}" wx:key="*this">{{item}}</text>
+        </view>
+        <view wx:if="{{meta.catalog.overview}}" class="movie-section">
+          <text class="movie-section-label">作品简介</text>
           <text>{{meta.catalog.overview}}</text>
-          <text wx:if="{{meta.catalog.castText}}">主要演职员 · {{meta.catalog.castText}}</text>
+        </view>
+        <view wx:if="{{meta.catalog.castText}}" class="movie-section movie-credits">
+          <text class="movie-section-label">主要演职员</text>
+          <text>{{meta.catalog.castText}}</text>
         </view>
       </view>
     </block>

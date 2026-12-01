@@ -43,4 +43,4 @@ BANGUMI_LIVE_FALLBACK=true
 https://cdn.jsdelivr.net/gh/555ilove/xiaoji-guangbu@main/cloudfunctions/bangumi/data/schedule.json.br
 ```
 
-读取最新日程，每 6 小时最多检查一次。网络失败时继续使用函数包内的日程快照。设置 `BANGUMI_DISABLE_REMOTE_SCHEDULE=true` 可完全禁用远程日程刷新。
+云函数的定时触发器会下载这个文件，并缓存到云数据库 `rizhi_catalog_cache` 的 `bangumi_schedule` 文档。普通搜索和详情请求只读取缓存或函数包内的快照，不会在用户请求中等待远程下载。设置 `BANGUMI_DISABLE_REMOTE_SCHEDULE=true` 可完全禁用日程缓存读取与更新。

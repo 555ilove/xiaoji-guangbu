@@ -184,6 +184,9 @@ Page({
         ...defaultMovie(),
         ...entry,
         selected: entry.catalog ? decorateCatalog(entry.catalog) : null,
+        catalogSource: entry.catalog
+          ? entry.catalog.providerLabel || entry.catalog.dataSource || '已保存作品'
+          : defaultMovie().catalogSource,
         posterStyle: entry.catalog ? posterStyle(entry.catalog.tone) : '',
         format: entry.format || '电影',
         status: format.normalizeStatus(entry.status),
@@ -368,6 +371,7 @@ Page({
     this.setData({
       title: item.title,
       'movie.selected': item,
+      'movie.catalogSource': item.providerLabel || item.dataSource || '作品资料',
       'movie.posterStyle': posterStyle(item.tone),
       'movie.format': item.format || '电影',
       'movie.query': '',
