@@ -435,7 +435,7 @@ exports.main = async event => {
             .slice(0, 8)
         ))
         : Promise.resolve([]),
-      searchBangumi(query)
+      event.skipBangumi ? Promise.resolve([]) : searchBangumi(query)
     ]);
     const tmdbItems = tmdbResult.status === 'fulfilled' ? tmdbResult.value : [];
     const bangumiItems = bangumiResult.status === 'fulfilled' ? bangumiResult.value : [];

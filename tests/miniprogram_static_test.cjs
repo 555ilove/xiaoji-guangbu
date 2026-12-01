@@ -69,7 +69,7 @@ const entry = JSON.parse(fs.readFileSync(path.join(root, 'project.config.json'),
 assert.equal(entry.miniprogramRoot, 'miniprogram/');
 assert.equal(entry.compileType, 'miniprogram');
 
-const cloudFunctions = ['api', 'login', 'catalog', 'reminder'];
+const cloudFunctions = ['api', 'login', 'catalog', 'bangumi', 'reminder'];
 for (const name of cloudFunctions) {
   const base = path.join(root, 'cloudfunctions', name);
   assert.equal(fs.existsSync(path.join(base, 'index.js')), true);

@@ -31,7 +31,7 @@ tests/             小程序和前后端测试
 1. 在微信开发者工具中导入仓库根目录。
 2. 在 `miniprogram/config.js` 配置云环境 ID。
 3. 创建云函数需要的数据库集合。
-4. 使用开发者工具部署 `cloudfunctions/api` 和 `cloudfunctions/catalog`。
+4. 使用开发者工具部署 `cloudfunctions/api`、`cloudfunctions/catalog` 和 `cloudfunctions/bangumi`。
 
 影视目录需要 `TMDB_READ_TOKEN` 或 `TMDB_API_KEY`。推荐把凭据配置为云函数环境变量；也可以仅由云函数读取数据库集合 `rizhi_config` 中的 `tmdb` 文档。密钥不能写入小程序客户端或提交到公开仓库。
 

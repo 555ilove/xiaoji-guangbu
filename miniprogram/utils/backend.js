@@ -88,6 +88,30 @@ function cloudCall(action, payload = {}, functionName = 'api') {
   });
 }
 
+function callCloudFunction(functionName, data) {
+  return new Promise((resolve, reject) => {
+    wx.cloud.callFunction({
+      name: functionName,
+      data,
+      success(response) {
+        const result = response.result;
+        if (!result) {
+          reject(new Error(`${functionName} 云函数没有返回数据`));
+          return;
+        }
+        if (result.ok === false || result.error) {
+          reject(new Error(result.error || `${functionName} 云函数处理失败`));
+          return;
+        }
+        resolve(result);
+      },
+      fail(error) {
+        reject(new Error(`${functionName}：${error.errMsg || '云函数调用失败'}`));
+      }
+    });
+  });
+}
+
 function parseResponse(response) {
   const data = response.data;
   if (response.statusCode >= 200 && response.statusCode < 300) return data;
@@ -195,6 +219,28 @@ function queryString(params = {}) {
     .filter(key => params[key] !== undefined && params[key] !== null && params[key] !== '')
     .map(key => `${encodeURIComponent(key)}=${encodeURIComponent(params[key])}`)
     .join('&');
+}
+
+function normalizeCatalogTitle(value) {
+  return String(value || '')
+    .toLowerCase()
+    .replace(/[\s\-_:：·,，.!！?？'’"“”《》()（）[\]]/g, '');
+}
+
+function mergeCatalogItems(tmdbItems = [], bangumiItems = []) {
+  const seen = new Set();
+  const merged = [];
+  for (const item of [...tmdbItems, ...bangumiItems]) {
+    const year = String(item.year || '');
+    const keys = [
+      normalizeCatalogTitle(item.title),
+      normalizeCatalogTitle(item.originalTitle)
+    ].filter(Boolean);
+    if (keys.some(key => seen.has(year ? `${key}:${year}` : key))) continue;
+    for (const key of keys) seen.add(year ? `${key}:${year}` : key);
+    merged.push(item);
+  }
+  return merged.slice(0, 10);
 }
 
 function fileExtension(filePath) {
@@ -344,25 +390,29 @@ function importBackup(backup, mode = 'merge') {
 
 function searchCatalog(query, type = '') {
   if (cloudEnabled()) {
-    return new Promise((resolve, reject) => {
-      wx.cloud.callFunction({
-        name: 'catalog',
-        data: { query, q: query, type },
-        success(response) {
-          const result = response.result || {};
-          if (result.error) {
-            reject(new Error(result.error));
-            return;
-          }
-          resolve({
-            items: Array.isArray(result.items) ? result.items : [],
-            source: result.source || 'cloud'
-          });
-        },
-        fail(error) {
-          reject(new Error(error.errMsg || '影视目录查询失败'));
-        }
-      });
+    return Promise.allSettled([
+      callCloudFunction('catalog', { query, q: query, type, skipBangumi: true }),
+      callCloudFunction('bangumi', { query, q: query })
+    ]).then(results => {
+      const tmdbResult = results[0].status === 'fulfilled' ? results[0].value : {};
+      const bangumiResult = results[1].status === 'fulfilled' ? results[1].value : {};
+      const tmdbItems = Array.isArray(tmdbResult.items) ? tmdbResult.items : [];
+      const bangumiItems = Array.isArray(bangumiResult.items) ? bangumiResult.items : [];
+      const items = mergeCatalogItems(tmdbItems, bangumiItems);
+      if (!items.length) {
+        const errors = results
+          .filter(result => result.status === 'rejected')
+          .map(result => result.reason?.message)
+          .filter(Boolean);
+        if (errors.length) throw new Error(errors[0]);
+      }
+      return {
+        items,
+        source: [
+          tmdbItems.length ? 'tmdb' : '',
+          bangumiItems.length ? 'bangumi' : ''
+        ].filter(Boolean).join('+')
+      };
     });
   }
   return request(`/api/catalog/search?${queryString({ q: query, type })}`);
@@ -370,20 +420,9 @@ function searchCatalog(query, type = '') {
 
 function catalogItem(id) {
   if (cloudEnabled()) {
-    return new Promise((resolve, reject) => {
-      wx.cloud.callFunction({
-        name: 'catalog',
-        data: { action: 'get', catalogId: id },
-        success(response) {
-          const result = response.result || {};
-          if (result.error) reject(new Error(result.error));
-          else resolve(result.item || result);
-        },
-        fail(error) {
-          reject(new Error(error.errMsg || '影视资料查询失败'));
-        }
-      });
-    });
+    return String(id).startsWith('bangumi:')
+      ? callCloudFunction('bangumi', { action: 'get', catalogId: id }).then(result => result.item)
+      : callCloudFunction('catalog', { action: 'get', catalogId: id }).then(result => result.item || result);
   }
   return request(`/api/catalog/items/${encodeURIComponent(id)}`);
 }

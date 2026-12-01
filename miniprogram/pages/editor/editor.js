@@ -330,6 +330,24 @@ Page({
     }, 220);
   },
 
+  debugBangumiSearch() {
+    return new Promise((resolve, reject) => {
+      wx.cloud.callFunction({
+        name: 'bangumi',
+        data: { query: '飙马野郎' },
+        success: response => {
+          this.setData({ debugBangumi: response.result });
+          resolve(response.result);
+        },
+        fail: error => {
+          const message = error.errMsg || 'Bangumi 调试失败';
+          this.setData({ debugBangumi: { error: message } });
+          reject(new Error(message));
+        }
+      });
+    });
+  },
+
   async selectMovie(event) {
     let item = this.data.movie.results.find(result => result.catalogId === event.currentTarget.dataset.id);
     if (!item) return;

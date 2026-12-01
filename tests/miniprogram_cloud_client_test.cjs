@@ -41,6 +41,40 @@ global.wx = {
         });
         return;
       }
+      if (options.name === 'bangumi') {
+        if (options.data.action === 'get') {
+          options.success({
+            result: {
+              ok: true,
+              item: {
+                catalogId: options.data.catalogId,
+                title: '飙马野郎',
+                type: 'anime',
+                format: '番剧',
+                totalEpisodes: '24'
+              }
+            }
+          });
+          return;
+        }
+        options.success({
+          result: {
+            ok: true,
+            source: 'bangumi',
+            items: [{
+              catalogId: 'bangumi:anime:401',
+              title: '飙马野郎',
+              originalTitle: 'スティール・ボール・ラン',
+              type: 'anime',
+              format: '番剧',
+              year: '2026',
+              provider: 'bangumi',
+              providerLabel: 'Bangumi'
+            }]
+          }
+        });
+        return;
+      }
       const { action, payload } = options.data;
       let data;
       if (action === 'login') {
@@ -95,9 +129,13 @@ global.wx = {
   assert.ok(calls.some(call => call.data.action === 'media.register'));
   const catalog = await backend.searchCatalog('芙莉莲');
   assert.equal(catalog.items[0].catalogId, 'demo-frieren');
+  assert.ok(catalog.items.some(item => item.provider === 'bangumi'));
   const catalogDetail = await backend.catalogItem('tmdb:movie:438631');
   assert.equal(catalogDetail.title, '沙丘');
   assert.equal(catalogDetail.runtime, '155 分钟');
+  const bangumiDetail = await backend.catalogItem('bangumi:anime:401');
+  assert.equal(bangumiDetail.title, '飙马野郎');
+  assert.equal(bangumiDetail.totalEpisodes, '24');
 
   console.log('MINIPROGRAM CLOUD CLIENT PASS');
 })().catch(error => {

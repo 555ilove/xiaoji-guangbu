@@ -19,6 +19,15 @@
       "timeout": 20,
       "memorySize": 256,
       "installDependency": true
+    },
+    {
+      "name": "bangumi",
+      "type": "Event",
+      "handler": "index.main",
+      "runtime": "Nodejs16.13",
+      "timeout": 5,
+      "memorySize": 256,
+      "installDependency": false
     }
   ]
 }
