@@ -79,6 +79,7 @@
 .moment-top {
   display: flex;
   gap: 8rpx;
+  align-items: center;
 }
 
 .mood-pill,
@@ -93,6 +94,23 @@
 
 .kept-pill {
   color: rgba(255, 218, 155, 0.78);
+}
+
+.moment-favorite-toggle {
+  width: auto;
+  min-height: 32px;
+  margin: 0 0 0 auto;
+  padding: 0 11px;
+  border: 1px solid rgba(255, 212, 140, .16);
+  border-radius: 999px;
+  background: rgba(255, 212, 140, .04);
+  color: #a99a81;
+  font-size: 12px;
+}
+.moment-favorite-toggle.active {
+  border-color: rgba(255, 212, 140, .34);
+  background: rgba(255, 212, 140, .11);
+  color: #ffe1aa;
 }
 
 .info-grid {
@@ -473,6 +491,26 @@
   font-size: 16rpx;
 }
 
+.exercise-detail-head view {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.exercise-detail-head view text:last-child {
+  color: rgba(111, 211, 249, .58);
+  font-size: 11px;
+}
+
+.pr-badge {
+  padding: 3px 7px;
+  border-radius: 999px;
+  background: rgba(255, 209, 102, .12);
+  color: #ffd77d;
+  font-size: 10px;
+  font-weight: 650;
+}
+
 .exercise-load {
   display: block;
   margin-top: 3rpx;
@@ -485,6 +523,14 @@
   margin-top: 8rpx;
   color: rgba(207, 222, 239, 0.44);
   font-size: 17rpx;
+}
+
+.exercise-best {
+  display: block;
+  margin-top: 7px;
+  color: rgba(128, 222, 255, .68);
+  font-size: 12px;
+  line-height: 1.5;
 }
 
 .set-table {
@@ -542,6 +588,28 @@
   border-radius:8px;
   font-size:14px;
   min-height:48px;
+}
+
+.workout-metrics text:last-child,
+.cardio-main text:last-child {
+  font-size: 11px;
+}
+.training-meta-line text,
+.cardio-meta text {
+  font-size: 11px;
+}
+.exercise-detail-head text:first-child {
+  font-size: 16px;
+}
+.exercise-load,
+.exercise-note {
+  font-size: 12px;
+}
+.set-table-head {
+  font-size: 10px;
+}
+.set-table-row {
+  font-size: 12px;
 }
 
 .note-block {

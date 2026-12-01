@@ -7,6 +7,7 @@ const catalog = require('../../utils/catalog');
 const backend = require('../../utils/backend');
 const config = require('../../config');
 const { presets, exerciseNames } = require('../../data/gym');
+const training = require('../../utils/training');
 
 const typeOptions = Object.entries(format.TYPES).map(([id, label]) => ({ id, label }));
 
@@ -97,6 +98,13 @@ function defaultGym() {
     cardioTypes: ['未记录', '跑步', '骑行', '游泳', '快走', '力量循环'],
     metrics: { volume: 0, sets: 0, reps: 0, top1rm: 0 },
     exercises: [createExercise()],
+    lastWorkout: null,
+    restTimer: {
+      active: false,
+      display: '00:00',
+      exerciseIndex: -1,
+      label: ''
+    },
     exerciseNames
   };
 }
@@ -163,6 +171,12 @@ Page({
     this.hydrateEntry(entry);
   },
 
+  onUnload() {
+    clearInterval(this._restTimerInterval);
+    this._restTimerInterval = null;
+    this._restTimerEnd = 0;
+  },
+
   hydrateEntry(entry) {
     const base = {
       type: entry.kind,
@@ -223,7 +237,10 @@ Page({
   },
 
   prepareType(type) {
-    if (type === 'gym') this.refreshGymMetrics();
+    if (type === 'gym') {
+      this.refreshGymMetrics();
+      this.refreshLastWorkout();
+    }
     if (type === 'movie') this.refreshMovieFlags();
   },
 
@@ -318,6 +335,16 @@ Page({
     const index = Number(event.currentTarget.dataset.index);
     const attachments = [...this.data.moment.attachments];
     attachments.splice(index, 1);
+    this.setData({ 'moment.attachments': attachments });
+  },
+
+  moveMomentMedia(event) {
+    const index = Number(event.currentTarget.dataset.index);
+    const direction = Number(event.currentTarget.dataset.direction);
+    const target = index + direction;
+    const attachments = [...this.data.moment.attachments];
+    if (target < 0 || target >= attachments.length) return;
+    [attachments[index], attachments[target]] = [attachments[target], attachments[index]];
     this.setData({ 'moment.attachments': attachments });
   },
 
@@ -486,6 +513,96 @@ Page({
     this.setData({ [`gym.${event.currentTarget.dataset.field}`]: event.detail.value }, () => {
       if (['minutes', 'distance', 'avgHeartRate'].includes(event.currentTarget.dataset.field)) this.refreshGymMetrics();
     });
+  },
+
+  refreshLastWorkout() {
+    const latest = training.previousWorkout(
+      store.sortedEntries(),
+      this.data.entryId,
+      this.data.date
+    );
+    this.setData({
+      'gym.lastWorkout': latest ? {
+        id: latest.id,
+        title: latest.title || '上次训练',
+        date: latest.date,
+        time: latest.time || '',
+        exerciseCount: (latest.exercises || []).length,
+        summaryText: [
+          latest.summary && latest.summary.volume ? `${latest.summary.volume} kg 容量` : '',
+          latest.summary && latest.summary.sets ? `${latest.summary.sets} 组` : '',
+          latest.minutes ? `${latest.minutes} 分钟` : ''
+        ].filter(Boolean).join(' · ')
+      } : null
+    });
+  },
+
+  loadPreviousWorkout() {
+    const latest = training.previousWorkout(
+      store.sortedEntries(),
+      this.data.entryId,
+      this.data.date
+    );
+    if (!latest) return;
+    const exercises = (latest.exercises || []).map(exercise => ({
+      ...createExercise(exercise.name, exercise.load || '总重量'),
+      rest: Number(exercise.rest) || 90,
+      note: exercise.note || '',
+      sets: (exercise.sets || []).map(set => ({
+        ...emptySet(),
+        kg: set.kg == null ? '' : String(set.kg),
+        reps: set.reps == null ? '' : String(set.reps),
+        rpe: set.rpe == null ? '' : String(set.rpe),
+        type: set.type || '正式'
+      }))
+    }));
+    if (!exercises.length) return;
+    this.setData({
+      title: this.data.title || latest.title || '',
+      'gym.exercises': exercises
+    }, () => {
+      this.refreshGymMetrics();
+      this.updatePreviousHistory();
+    });
+    wx.showToast({ title: '已沿用上次训练', icon: 'success' });
+  },
+
+  startRestTimer(event) {
+    const exerciseIndex = Number(event.currentTarget.dataset.index);
+    const exercise = this.data.gym.exercises[exerciseIndex];
+    if (!exercise) return;
+    clearInterval(this._restTimerInterval);
+    const seconds = Math.max(10, Number(exercise.rest) || 90);
+    this._restTimerEnd = Date.now() + seconds * 1000;
+    this.setData({
+      'gym.restTimer.active': true,
+      'gym.restTimer.display': `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`,
+      'gym.restTimer.exerciseIndex': exerciseIndex,
+      'gym.restTimer.label': exercise.name || `动作 ${exerciseIndex + 1}`
+    });
+    this._restTimerInterval = setInterval(() => {
+      const remaining = Math.max(0, Math.ceil((this._restTimerEnd - Date.now()) / 1000));
+      const display = `${String(Math.floor(remaining / 60)).padStart(2, '0')}:${String(remaining % 60).padStart(2, '0')}`;
+      this.setData({ 'gym.restTimer.display': display });
+      if (!remaining) {
+        this.stopRestTimer();
+        if (wx.vibrateShort) wx.vibrateShort({ type: 'medium' });
+        wx.showToast({ title: '休息结束', icon: 'none' });
+      }
+    }, 1000);
+  },
+
+  stopRestTimer() {
+    clearInterval(this._restTimerInterval);
+    this._restTimerInterval = null;
+    this._restTimerEnd = 0;
+    if (this.data.gym && this.data.gym.restTimer) {
+      this.setData({
+        'gym.restTimer.active': false,
+        'gym.restTimer.exerciseIndex': -1,
+        'gym.restTimer.label': ''
+      });
+    }
   },
 
   applyPreset(event) {

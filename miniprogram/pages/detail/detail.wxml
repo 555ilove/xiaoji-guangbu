@@ -31,13 +31,17 @@
       <view class="moment-info glass">
         <view class="moment-top">
           <text class="mood-pill">{{meta.moodLabel}}</text>
-          <text wx:if="{{entry.favorite}}" class="kept-pill">珍藏此刻</text>
+          <button
+            class="moment-favorite-toggle {{entry.favorite ? 'active' : ''}}"
+            bindtap="toggleMomentFavorite"
+          >{{entry.favorite ? '★ 已珍藏' : '☆ 珍藏此刻'}}</button>
         </view>
         <view class="info-grid">
           <view wx:if="{{entry.location}}"><text>地点</text><text>{{entry.location}}</text></view>
           <view wx:if="{{entry.people}}"><text>一起</text><text>{{entry.people}}</text></view>
           <view wx:if="{{entry.weather}}"><text>天气</text><text>{{entry.weather}}</text></view>
           <view wx:if="{{entry.momentType}}"><text>回忆</text><text>{{entry.momentType}}</text></view>
+          <view><text>影像</text><text>{{meta.mediaSummary}}</text></view>
         </view>
         <view wx:if="{{meta.tagList.length}}" class="tag-wrap">
           <text wx:for="{{meta.tagList}}" wx:key="*this">{{item}}</text>
@@ -129,6 +133,8 @@
           <text>{{entry.cardioType}}</text>
           <text wx:if="{{entry.calories}}">{{entry.calories}} 千卡</text>
           <text>{{entry.intensity}}</text>
+          <text wx:if="{{meta.paceText}}">配速 {{meta.paceText}}</text>
+          <text wx:if="{{meta.speedText}}">均速 {{meta.speedText}}</text>
         </view>
       </view>
       <block wx:else>
@@ -147,9 +153,16 @@
           <view wx:for="{{meta.exercises}}" wx:key="_key" class="exercise-detail glass">
             <view class="exercise-detail-head">
               <text>{{item.name}}</text>
-              <text>动作 {{index + 1}}</text>
+              <view>
+                <text wx:if="{{item.record.isPr}}" class="pr-badge">新纪录</text>
+                <text>动作 {{index + 1}}</text>
+              </view>
             </view>
             <text class="exercise-load">{{item.loadText}}</text>
+            <text wx:if="{{item.record.best}}" class="exercise-best">
+              本次估算 1RM {{item.record.best.displayValue}} kg ·
+              {{item.record.best.kg}} kg × {{item.record.best.reps}}
+            </text>
             <text wx:if="{{item.note}}" class="exercise-note">{{item.note}}</text>
             <view class="set-table">
               <view class="set-table-head">

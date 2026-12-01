@@ -148,6 +148,15 @@ async function wait(milliseconds) {
   await gymEditor.save();
   const workout = store.getEntries().find(entry => entry.kind === 'gym' && entry.summary && entry.summary.volume === 400);
   assert.ok(workout);
+  const repeatedGymEditor = loadPage('miniprogram/pages/editor/editor.js');
+  repeatedGymEditor.onLoad({ type: 'gym' });
+  assert.ok(repeatedGymEditor.data.gym.lastWorkout);
+  repeatedGymEditor.loadPreviousWorkout();
+  assert.ok(repeatedGymEditor.data.gym.exercises.length > 0);
+  repeatedGymEditor.startRestTimer({ currentTarget: { dataset: { index: 0 } } });
+  assert.equal(repeatedGymEditor.data.gym.restTimer.active, true);
+  repeatedGymEditor.stopRestTimer();
+  assert.equal(repeatedGymEditor.data.gym.restTimer.active, false);
 
   const ledgerEditor = loadPage('miniprogram/pages/editor/editor.js');
   ledgerEditor.onLoad({ type: 'ledger' });
@@ -168,6 +177,10 @@ async function wait(milliseconds) {
   library.onShow();
   library.chooseFilter({ currentTarget: { dataset: { id: 'movie' } } });
   assert.ok(library.data.groups.length > 0);
+  library.chooseFilter({ currentTarget: { dataset: { id: 'gym' } } });
+  assert.ok(library.data.gymSummary.workouts >= 1);
+  library.chooseFilter({ currentTarget: { dataset: { id: 'moment' } } });
+  assert.ok(library.data.momentSummary.count >= 1);
   library.chooseFilter({ currentTarget: { dataset: { id: 'ledger' } } });
   assert.equal(library.data.monthTotals.expense, '35.60');
   assert.equal(library.data.monthSummary.expenseCategories[0].category, '餐饮');
@@ -179,6 +192,13 @@ async function wait(milliseconds) {
   assert.ok(home.data.modules.find(module => module.kind === 'ledger').caption.includes('35.60'));
 
   const detail = loadPage('miniprogram/pages/detail/detail.js');
+  detail.entryId = moment.id;
+  detail.onShow();
+  assert.equal(detail.data.entry.favorite, true);
+  detail.toggleMomentFavorite();
+  assert.equal(store.getEntry(moment.id).favorite, false);
+  detail.toggleMomentFavorite();
+  assert.equal(store.getEntry(moment.id).favorite, true);
   detail.entryId = workout.id;
   detail.onShow();
   assert.equal(detail.data.meta.volume, 400);

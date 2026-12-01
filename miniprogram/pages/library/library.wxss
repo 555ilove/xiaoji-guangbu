@@ -298,3 +298,75 @@ button.entry-row {
   font-size: 11px;
   text-align: right;
 }
+
+.activity-summary,
+.moment-month-summary {
+  margin: 12px 0 18px;
+  padding: 15px;
+  border: 1px solid rgba(102,212,255,.16);
+  border-radius: 13px;
+  background: linear-gradient(135deg,#233746,#151e29);
+}
+.activity-summary-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: #d8edf6;
+  font-size: 13px;
+  font-weight: 650;
+}
+.activity-summary-head text:last-child {
+  color: #839dab;
+  font-size: 10px;
+  font-weight: 400;
+}
+.activity-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 7px;
+  margin-top: 14px;
+}
+.activity-summary-grid view {
+  min-width: 0;
+  display: grid;
+  gap: 3px;
+}
+.activity-summary-grid text:first-child {
+  color: #f1fbff;
+  font-size: 18px;
+  font-weight: 650;
+}
+.activity-summary-grid text:last-child {
+  color: #8299a7;
+  font-size: 10px;
+}
+.activity-summary-foot {
+  margin-top: 11px;
+  color: #89a3b2;
+  font-size: 11px;
+}
+.moment-month-summary {
+  border-color: rgba(236,195,135,.16);
+  background: linear-gradient(135deg,#322b27,#181c25);
+}
+.moment-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0,1fr));
+  gap: 10px;
+  margin-top: 14px;
+}
+.moment-summary-grid view {
+  display: grid;
+  gap: 3px;
+  text-align: center;
+}
+.moment-summary-grid text:first-child {
+  color: #ffead0;
+  font-size: 19px;
+  font-weight: 650;
+}
+.moment-summary-grid text:last-child {
+  color: #a29484;
+  font-size: 11px;
+}

@@ -4,6 +4,7 @@ const { chromeMetrics } = require('../../utils/chrome');
 const store = require('../../utils/store');
 const format = require('../../utils/format');
 const backend = require('../../utils/backend');
+const training = require('../../utils/training');
 
 const filters = [{ id: 'all', label: '全部' }, ...Object.entries(format.TYPES).map(([id, label]) => ({ id, label }))];
 
@@ -25,7 +26,14 @@ const billDirections = [
 function entryMeta(entry) {
   if (entry.kind === 'ledger') return ledger.signedAmount(entry) + ' · ' + ledger.directionName(entry.direction);
   if (entry.kind === 'moment') {
-    return [format.moodLabel(entry.mood), entry.location, entry.momentType].filter(Boolean).join(' · ');
+    const mediaCount = (entry.attachments || []).length;
+    return [
+      format.moodLabel(entry.mood),
+      entry.location,
+      entry.momentType,
+      mediaCount ? `${mediaCount} 份影像` : '',
+      entry.favorite ? '已珍藏' : ''
+    ].filter(Boolean).join(' · ');
   }
   if (entry.kind === 'movie') {
     return [entry.format, format.normalizeStatus(entry.status), entry.episode && `看到第 ${entry.episode} 集`].filter(Boolean).join(' · ');
@@ -51,6 +59,8 @@ Page({
     monthSummary: null,
     ledgerCategoryTitle: '支出分类',
     ledgerCategories: [],
+    gymSummary: null,
+    momentSummary: null,
     subFilter: 'all',
     query: '',
     groups: [],
@@ -89,7 +99,13 @@ Page({
       if (activeFilter === 'ledger' && billDirection !== 'all' && entry.direction !== billDirection) return false;
       if (activeFilter !== 'all' && entry.kind !== activeFilter) return false;
       if ((activeFilter === 'movie' || activeFilter === 'all') && subFilter !== 'all' && (entry.kind !== 'movie' || format.normalizeStatus(entry.status) !== subFilter)) return false;
-      if (activeFilter === 'moment' && subFilter !== 'all' && entry.mood !== subFilter) return false;
+      if (activeFilter === 'moment' && subFilter === 'favorite' && !entry.favorite) return false;
+      if (
+        activeFilter === 'moment'
+        && subFilter !== 'all'
+        && subFilter !== 'favorite'
+        && entry.mood !== subFilter
+      ) return false;
       if (!query) return true;
       const exerciseText = (entry.exercises || []).map(exercise => exercise.name).join(' ');
       const tagText = Array.isArray(entry.tags) ? entry.tags.join(' ') : entry.tags;
@@ -110,6 +126,11 @@ Page({
     const ledgerCategories = billDirection === 'income'
       ? monthSummary.incomeCategories
       : monthSummary.expenseCategories;
+    const currentMonth = format.dateString().slice(0, 7);
+    const momentEntries = entries.filter(entry => (
+      entry.kind === 'moment'
+      && String(entry.date || '').slice(0, 7) === currentMonth
+    ));
     const groups = [];
     for (const entry of visible) {
       let group = groups.find(item => item.date === entry.date);
@@ -137,6 +158,13 @@ Page({
       monthSummary: activeFilter === 'ledger' ? monthSummary : null,
       ledgerCategoryTitle,
       ledgerCategories: activeFilter === 'ledger' ? ledgerCategories.slice(0, 6) : [],
+      gymSummary: activeFilter === 'gym' ? training.weeklySummary(entries) : null,
+      momentSummary: activeFilter === 'moment' ? {
+        count: momentEntries.length,
+        favorites: momentEntries.filter(entry => entry.favorite).length,
+        media: momentEntries.reduce((total, entry) => total + (entry.attachments || []).length, 0),
+        places: new Set(momentEntries.map(entry => entry.location).filter(Boolean)).size
+      } : null,
       statusChoices: watchStatuses.map(label => ({ label, count: entries.filter(item => item.kind === 'movie' && format.normalizeStatus(item.status) === label).length })).filter(item => item.count || activeFilter === 'movie'),
       count: visible.length,
       stats: store.stats(),

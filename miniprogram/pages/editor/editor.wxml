@@ -94,6 +94,22 @@
             bindtap="previewMomentImage"
           ></image>
           <button class="media-remove" data-index="{{index}}" catchtap="removeMomentAttachment">×</button>
+          <view class="media-order">
+            <button
+              wx:if="{{index > 0}}"
+              data-index="{{index}}"
+              data-direction="-1"
+              catchtap="moveMomentMedia"
+              aria-label="前移"
+            >‹</button>
+            <button
+              wx:if="{{index < moment.attachments.length - 1}}"
+              data-index="{{index}}"
+              data-direction="1"
+              catchtap="moveMomentMedia"
+              aria-label="后移"
+            >›</button>
+          </view>
         </view>
       </view>
 
@@ -320,6 +336,24 @@
         >{{item}}</button>
       </view>
 
+      <view wx:if="{{gym.mode === '逐组记录' && gym.lastWorkout}}" class="last-workout-card">
+        <view>
+          <text>上次训练 · {{gym.lastWorkout.date}}</text>
+          <text>{{gym.lastWorkout.title}} · {{gym.lastWorkout.exerciseCount}} 个动作</text>
+          <text>{{gym.lastWorkout.summaryText}}</text>
+        </view>
+        <button bindtap="loadPreviousWorkout">沿用动作</button>
+      </view>
+
+      <view wx:if="{{gym.restTimer.active}}" class="rest-timer-banner">
+        <view>
+          <text>组间休息 · {{gym.restTimer.label}}</text>
+          <text>调整呼吸，准备下一组</text>
+        </view>
+        <text class="rest-countdown">{{gym.restTimer.display}}</text>
+        <button bindtap="stopRestTimer">结束</button>
+      </view>
+
       <view wx:if="{{gym.mode === '逐组记录'}}" class="metrics">
         <view><text>{{gym.metrics.volume}}</text><text>容量 kg</text></view>
         <view><text>{{gym.metrics.sets}}</text><text>完成组数</text></view>
@@ -374,6 +408,9 @@
                 <input value="{{exercise.note}}" data-index="{{exerciseIndex}}" data-field="note" bindinput="onExerciseField" placeholder="节奏或体感" />
               </view>
             </view>
+            <button class="start-rest" data-index="{{exerciseIndex}}" bindtap="startRestTimer">
+              开始休息 {{exercise.rest || 90}} 秒
+            </button>
             <text wx:if="{{exercise.previous}}" class="previous">{{exercise.previous}}</text>
 
             <view class="set-head">

@@ -116,6 +116,26 @@
   font-size: 24rpx;
 }
 
+.media-order {
+  position: absolute;
+  right: 7px;
+  bottom: 7px;
+  display: flex;
+  gap: 5px;
+}
+
+.media-order button {
+  width: 30px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, .16);
+  border-radius: 8px;
+  background: rgba(5, 10, 16, .66);
+  color: #e2edf5;
+  font-size: 20px;
+  line-height: 26px;
+}
+
 .choice-section {
   display: grid;
   gap: 10rpx;
@@ -1573,4 +1593,190 @@ button.save-button {
 .save-button {
   min-height: 48px;
   font-size: 16px;
+}
+
+.last-workout-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 12px 0 16px;
+  padding: 13px 14px;
+  border: 1px solid rgba(102, 212, 255, .16);
+  border-radius: 12px;
+  background: rgba(102, 212, 255, .055);
+}
+.last-workout-card > view {
+  min-width: 0;
+  flex: 1;
+  display: grid;
+  gap: 3px;
+}
+.last-workout-card text {
+  color: #8fa8b8;
+  font-size: 11px;
+  line-height: 1.4;
+}
+.last-workout-card text:nth-child(2) {
+  overflow: hidden;
+  color: #e7f5fc;
+  font-size: 14px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.last-workout-card button {
+  width: auto;
+  min-height: 38px;
+  flex: none;
+  margin: 0;
+  padding: 0 13px;
+  border: 1px solid rgba(102, 212, 255, .3);
+  border-radius: 999px;
+  background: rgba(102, 212, 255, .13);
+  color: #bceeff;
+  font-size: 12px;
+}
+.rest-timer-banner {
+  position: sticky;
+  top: 136px;
+  z-index: 8;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 10px 0 14px;
+  padding: 12px 14px;
+  border: 1px solid rgba(255, 202, 111, .28);
+  border-radius: 13px;
+  background: rgba(39, 34, 26, .96);
+  box-shadow: 0 10px 26px rgba(0,0,0,.28);
+  backdrop-filter: blur(16px);
+}
+.rest-timer-banner > view {
+  min-width: 0;
+  flex: 1;
+  display: grid;
+  gap: 2px;
+}
+.rest-timer-banner > view text:first-child {
+  color: #ffd794;
+  font-size: 13px;
+  font-weight: 650;
+}
+.rest-timer-banner > view text:last-child {
+  color: #a99e8a;
+  font-size: 11px;
+}
+.rest-countdown {
+  color: #fff4dd;
+  font-size: 22px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+.rest-timer-banner button {
+  width: auto;
+  min-height: 34px;
+  margin: 0;
+  padding: 0 10px;
+  border: 1px solid rgba(255, 215, 148, .22);
+  border-radius: 999px;
+  color: #dfc595;
+  font-size: 11px;
+}
+.start-rest {
+  width: auto;
+  min-height: 34px;
+  margin-top: 9px;
+  padding: 0 12px;
+  border: 1px solid rgba(255, 205, 127, .16);
+  border-radius: 999px;
+  background: rgba(255, 205, 127, .045);
+  color: #c7b48f;
+  font-size: 11px;
+}
+
+/* Moment and training mobile readability */
+.media-add {
+  width: 100% !important;
+  align-self: stretch;
+  display: grid;
+  grid-template-columns: 42px minmax(0, 1fr) auto;
+  align-items: center;
+}
+.mood-grid {
+  width: 100%;
+}
+.media-add-copy text:first-child {
+  font-size: 14px;
+}
+.media-add-copy text:last-child,
+.media-count {
+  font-size: 12px;
+}
+.media-count {
+  flex: none;
+}
+.mood-button {
+  width: 100% !important;
+  height: 40px;
+  font-size: 13px;
+}
+.context-pill,
+.favorite-button {
+  min-height: 44px;
+  height: auto;
+  font-size: 13px;
+}
+.context-pill text:first-child,
+.context-pill text:last-child {
+  font-size: 12px;
+}
+.favorite-button text:first-child {
+  font-size: 20px;
+}
+.metrics text:last-child {
+  font-size: 11px;
+}
+.exercise-head,
+.exercise-head button {
+  font-size: 12px;
+}
+.exercise-name {
+  font-size: 16px;
+}
+.load-button {
+  min-height: 34px;
+  font-size: 11px;
+}
+.mini-field {
+  min-height: 38px;
+  height: auto;
+  font-size: 11px;
+  line-height: 1.35;
+}
+.mini-field input {
+  font-size: 13px;
+}
+.previous {
+  font-size: 11.5px;
+}
+.set-head {
+  font-size: 10px;
+}
+.set-row {
+  font-size: 11px;
+}
+.set-type,
+.set-input {
+  height: 36px;
+  font-size: 12px;
+}
+.set-remove {
+  font-size: 20px;
+}
+.add-set {
+  min-height: 38px;
+  font-size: 12px;
+}
+.training-more-title {
+  font-size: 13px;
 }
