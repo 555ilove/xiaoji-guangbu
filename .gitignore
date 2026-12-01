@@ -19,6 +19,7 @@ project.private.config.json
 $null
 *.log
 *.tmp
+小程序预览二维码.png
 
 # Node.js
 node_modules/
