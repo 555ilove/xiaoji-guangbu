@@ -14,7 +14,7 @@ Page({
     stats: {},
     cloudEnabled: Boolean(config.cloudEnv),
     apiEnabled: backend.enabled(),
-    ledgerVisible: !backend.enabled(),
+    ledgerVisible: true,
     syncing: false,
     syncedAt: '',
     syncCopy: '手记、偏好和账本可同步，账本仅管理员可查看'

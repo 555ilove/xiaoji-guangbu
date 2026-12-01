@@ -47,7 +47,7 @@ Page({
   data: {
     chrome: chromeMetrics(),
     filters,
-    ledgerVisible: !backend.enabled(),
+    ledgerVisible: true,
     activeFilter: 'all',
     activeFilterLabel: '全部',
     moods,

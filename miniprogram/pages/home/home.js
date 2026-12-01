@@ -38,7 +38,7 @@ Page({
     modules: [],
     feature: null,
     watchAlerts: [],
-    ledgerVisible: !backend.enabled()
+    ledgerVisible: true
   },
 
   onShow() {
