@@ -37,7 +37,6 @@ Page({
     profile: { name: '旅人' },
     modules: [],
     feature: null,
-    watchAlert: null,
     watchAlerts: []
   },
 
@@ -90,7 +89,6 @@ Page({
       profile: { ...profile, avatar: String(profile.name || '旅人').slice(0, 1) },
       modules,
       feature,
-      watchAlert: watchAlerts[0] || null,
       watchAlerts
     });
   },
