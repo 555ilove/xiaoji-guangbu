@@ -308,6 +308,51 @@ function mapArchiveItem(record) {
   };
 }
 
+function scheduleItem(id, schedule) {
+  if (!Array.isArray(schedule)) return null;
+  const title = schedule[1] || schedule[0] || '未命名番剧';
+  const originalTitle = schedule[0] || '';
+  const year = String(schedule[2] || '').slice(0, 4);
+  const formatLabels = {
+    tv: 'TV 动画',
+    web: '网络动画',
+    ova: 'OVA',
+    movie: '剧场版'
+  };
+  const record = recordById(id);
+  const totalEpisodes = record ? Number(record[6] || 0) : 0;
+  const next = nextAiring(schedule, totalEpisodes);
+  return {
+    catalogId: `bangumi:anime:${id}`,
+    provider: 'bangumi',
+    providerLabel: 'Bangumi',
+    title,
+    originalTitle,
+    aliases: [title, originalTitle].filter((value, index, list) => value && list.indexOf(value) === index),
+    type: 'anime',
+    format: '番剧',
+    formatLabel: formatLabels[schedule[5]] || '番剧',
+    year,
+    region: '日本',
+    genres: [],
+    runtime: '',
+    totalEpisodes: totalEpisodes ? String(totalEpisodes) : '',
+    nextEpisode: next ? next.episode : '',
+    nextAirAt: next ? next.airAt : '',
+    overview: '',
+    cast: [],
+    externalRating: record ? (Number(record[7] || 0) / 10).toFixed(1) : '',
+    ratingSource: record ? 'Bangumi' : '',
+    coverUrl: record ? coverForRecord(record) : '',
+    sourceUrl: `https://bgm.tv/subject/${id}`,
+    dataSource: 'Bangumi 播出日程',
+    dataUpdatedAt: catalogData().u || '',
+    scheduleUpdatedAt: (scheduleSnapshot || embeddedScheduleData()).generatedAt || '',
+    tone: ['#597d70', '#17252b'],
+    posterMark: title.slice(0, 1) || '番'
+  };
+}
+
 function archiveDetails(catalogId) {
   const match = /^bangumi:anime:(\d+)$/.exec(String(catalogId || ''));
   if (!match) return null;
@@ -335,6 +380,13 @@ function archiveDetails(catalogId) {
   return item;
 }
 
+function scheduleDetails(catalogId) {
+  const match = /^bangumi:anime:(\d+)$/.exec(String(catalogId || ''));
+  if (!match) return null;
+  const schedule = (scheduleSnapshot || embeddedScheduleData()).items[match[1]];
+  return schedule ? scheduleItem(match[1], schedule) : null;
+}
+
 function searchArchive(query, limit = 8) {
   const normalizedQuery = normalizeText(query);
   if (!normalizedQuery) return [];
@@ -354,6 +406,35 @@ function searchArchive(query, limit = 8) {
     ))
     .slice(0, Math.min(10, Math.max(1, Number(limit) || 8)))
     .map(entry => mapArchiveItem(entry.record));
+}
+
+function searchSchedule(query, limit = 8) {
+  const normalizedQuery = normalizeText(query);
+  if (!normalizedQuery) return [];
+  const schedule = scheduleSnapshot || embeddedScheduleData();
+  return Object.entries(schedule.items || {})
+    .map(([id, value]) => {
+      const temporary = [
+        Number(id),
+        value[1] || value[0] || '',
+        value[0] || '',
+        String(value[2] || '').slice(0, 4),
+        [],
+        0,
+        0,
+        0,
+        0,
+        Date.parse(value[2] || '') || 0,
+        '',
+        ''
+      ];
+      return { id, value, score: matchScore(temporary, normalizedQuery, [normalizedQuery]) };
+    })
+    .filter(entry => entry.score > 0)
+    .sort((left, right) => right.score - left.score)
+    .slice(0, Math.min(10, Math.max(1, Number(limit) || 8)))
+    .map(entry => scheduleItem(entry.id, entry.value))
+    .filter(Boolean);
 }
 
 function requestOnce(method, pathname, body = null, timeoutMs = 1500, address = '') {
@@ -522,6 +603,10 @@ exports.main = async event => {
       if (archived) {
         return { ok: true, source: 'bangumi-archive', item: archived };
       }
+      const scheduled = scheduleDetails(event.catalogId);
+      if (scheduled) {
+        return { ok: true, source: 'bangumi-schedule', item: scheduled };
+      }
       if (process.env.BANGUMI_LIVE_FALLBACK === 'true') {
         const live = await getLiveDetails(event.catalogId);
         if (live) return { ok: true, source: 'bangumi-live', item: live };
@@ -568,6 +653,16 @@ exports.main = async event => {
       };
     }
 
+    const scheduledItems = searchSchedule(query, event.limit);
+    if (scheduledItems.length) {
+      return {
+        ok: true,
+        source: 'bangumi-schedule',
+        updatedAt: data.u,
+        items: scheduledItems
+      };
+    }
+
     if (process.env.BANGUMI_LIVE_FALLBACK === 'true') {
       const liveItems = await searchLive(query);
       return { ok: true, source: 'bangumi-live', updatedAt: data.u, items: liveItems };
@@ -592,7 +687,9 @@ exports.main = async event => {
 exports.__test = {
   normalizeText,
   searchArchive,
+  searchSchedule,
   archiveDetails,
+  scheduleDetails,
   mapArchiveItem,
   nextAiring
 };

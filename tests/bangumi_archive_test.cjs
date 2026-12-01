@@ -45,6 +45,16 @@ async function main() {
     airAt: '2026-12-04T00:00'
   });
 
+  const scheduleOnly = bangumi.__test.searchSchedule('SPIRITPACT');
+  assert.ok(scheduleOnly.some(item => item.catalogId === 'bangumi:anime:207451'));
+  const scheduleOnlyDetail = await bangumi.main({
+    action: 'get',
+    catalogId: 'bangumi:anime:207451'
+  });
+  assert.equal(scheduleOnlyDetail.ok, true);
+  assert.equal(scheduleOnlyDetail.source, 'bangumi-schedule');
+  assert.equal(scheduleOnlyDetail.item.title, '灵契');
+
   const detail = await bangumi.main({
     action: 'get',
     catalogId: 'bangumi:anime:551918'
