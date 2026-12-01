@@ -25,11 +25,22 @@ function search(query) {
       const items = result && (result.items || result);
       return Array.isArray(items) ? items : demoSearch(query);
     })
-    .catch(() => demoSearch(query));
+    .catch(error => {
+      console.warn('catalog search failed', error.message || error);
+      return demoSearch(query);
+    });
 }
 
 function find(id) {
   return catalog.find(item => item.catalogId === id) || null;
 }
 
-module.exports = { search, find, all: catalog };
+function detail(id) {
+  const demo = find(id);
+  if (!backend.enabled() || !String(id || '').startsWith('tmdb:')) {
+    return Promise.resolve(demo);
+  }
+  return backend.catalogItem(id).catch(() => demo);
+}
+
+module.exports = { search, find, detail, all: catalog };

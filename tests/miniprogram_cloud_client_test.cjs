@@ -20,6 +20,19 @@ global.wx = {
     callFunction(options) {
       calls.push(options);
       if (options.name === 'catalog') {
+        if (options.data.action === 'get') {
+          options.success({
+            result: {
+              item: {
+                catalogId: options.data.catalogId,
+                title: '沙丘',
+                genres: ['科幻', '冒险'],
+                runtime: '155 分钟'
+              }
+            }
+          });
+          return;
+        }
         options.success({
           result: {
             source: 'demo',
@@ -82,6 +95,9 @@ global.wx = {
   assert.ok(calls.some(call => call.data.action === 'media.register'));
   const catalog = await backend.searchCatalog('芙莉莲');
   assert.equal(catalog.items[0].catalogId, 'demo-frieren');
+  const catalogDetail = await backend.catalogItem('tmdb:movie:438631');
+  assert.equal(catalogDetail.title, '沙丘');
+  assert.equal(catalogDetail.runtime, '155 分钟');
 
   console.log('MINIPROGRAM CLOUD CLIENT PASS');
 })().catch(error => {

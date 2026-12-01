@@ -113,7 +113,7 @@ async function wait(milliseconds) {
   await wait(350);
   assert.ok(movieEditor.data.movie.results.length > 0);
   const result = movieEditor.data.movie.results[0];
-  movieEditor.selectMovie({ currentTarget: { dataset: { id: result.catalogId } } });
+  await movieEditor.selectMovie({ currentTarget: { dataset: { id: result.catalogId } } });
   movieEditor.chooseMovieStatus({ currentTarget: { dataset: { status: '追更中' } } });
   movieEditor.setData({ 'movie.episode': '8', 'movie.nextAirDate': '2026-12-02', 'movie.nextAirTime': '23:00' });
   movieEditor.toggleReminder();

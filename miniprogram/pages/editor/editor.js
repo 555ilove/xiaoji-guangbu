@@ -330,9 +330,12 @@ Page({
     }, 220);
   },
 
-  selectMovie(event) {
-    const item = this.data.movie.results.find(result => result.catalogId === event.currentTarget.dataset.id);
+  async selectMovie(event) {
+    let item = this.data.movie.results.find(result => result.catalogId === event.currentTarget.dataset.id);
     if (!item) return;
+    const detailed = await catalog.detail(item.catalogId);
+    if (detailed) item = { ...item, ...detailed };
+    item = decorateCatalog(item);
     const nextAir = String(item.nextAirAt || '').split('T');
     this.setData({
       title: item.title,

@@ -350,6 +350,10 @@ function searchCatalog(query, type = '') {
         data: { query, q: query, type },
         success(response) {
           const result = response.result || {};
+          if (result.error) {
+            reject(new Error(result.error));
+            return;
+          }
           resolve({
             items: Array.isArray(result.items) ? result.items : [],
             source: result.source || 'cloud'
@@ -373,7 +377,7 @@ function catalogItem(id) {
         success(response) {
           const result = response.result || {};
           if (result.error) reject(new Error(result.error));
-          else resolve(result);
+          else resolve(result.item || result);
         },
         fail(error) {
           reject(new Error(error.errMsg || '影视资料查询失败'));
