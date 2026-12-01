@@ -57,7 +57,7 @@
       </view>
       <text class="chevron">›</text>
     </button>
-    <view class="backup-warning">剪贴板备份包含账目。云同步会保存账本，并通过服务端权限限制为仅管理员可访问。</view>
+    <view class="backup-warning">剪贴板备份包含账目。云同步会保存账本，并按当前微信 OpenID 与其他用户严格隔离。</view>
   </view>
 
   <view class="section-title">
@@ -87,7 +87,7 @@
 
   <view class="privacy-note">
     <text>隐私说明</text>
-    <text>日常账本会保存到私人云数据库，普通用户无法读取。所有记录都在用户主动同步时上传。</text>
+    <text>日常账本会保存到当前用户自己的云数据库记录中，其他微信用户无法读取。所有记录都在用户主动同步时上传。</text>
   </view>
 
 

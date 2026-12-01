@@ -3,7 +3,6 @@ const { recordCover } = require('../../utils/cover');
 const { chromeMetrics } = require('../../utils/chrome');
 const store = require('../../utils/store');
 const format = require('../../utils/format');
-const backend = require('../../utils/backend');
 const training = require('../../utils/training');
 
 const filters = [{ id: 'all', label: '全部' }, ...Object.entries(format.TYPES).map(([id, label]) => ({ id, label }))];
@@ -47,7 +46,6 @@ Page({
   data: {
     chrome: chromeMetrics(),
     filters,
-    ledgerVisible: true,
     activeFilter: 'all',
     activeFilterLabel: '全部',
     moods,
@@ -80,17 +78,12 @@ Page({
 
   onShow() {
     this.refresh();
-    this.refreshLedgerAccess();
   },
 
   refresh() {
-    const ledgerVisible = this.data.ledgerVisible;
-    const visibleFilters = filters.filter(filter => filter.id !== 'ledger' || ledgerVisible);
-    const requestedFilter = this.data.activeFilter;
-    const activeFilter = requestedFilter === 'ledger' && !ledgerVisible ? 'all' : requestedFilter;
-    const entries = store.sortedEntries()
-      .filter(entry => ledgerVisible || entry.kind !== 'ledger');
+    const entries = store.sortedEntries();
     const query = this.data.query.trim().toLowerCase();
+    const activeFilter = this.data.activeFilter;
     const subFilter = this.data.subFilter;
     const billDirection = this.data.billDirection;
     const month = this.data.billMonth || format.dateString().slice(0, 7);
@@ -149,8 +142,6 @@ Page({
     const profile = store.getProfile();
     this.setData({
       groups,
-      filters: visibleFilters,
-      activeFilter,
       billMonth: month,
       monthTotals: activeFilter === 'ledger'
         ? { income: monthSummary.income, expense: monthSummary.expense, balance: monthSummary.balance }
@@ -168,7 +159,7 @@ Page({
       statusChoices: watchStatuses.map(label => ({ label, count: entries.filter(item => item.kind === 'movie' && format.normalizeStatus(item.status) === label).length })).filter(item => item.count || activeFilter === 'movie'),
       count: visible.length,
       stats: store.stats(),
-      activeFilterLabel: (visibleFilters.find(item => item.id === activeFilter) || visibleFilters[0]).label,
+      activeFilterLabel: (filters.find(item => item.id === activeFilter) || filters[0]).label,
       profile: {
         ...profile,
         avatar: String(profile.name || '旅人').slice(0, 1)
@@ -176,21 +167,8 @@ Page({
     });
   },
 
-  async refreshLedgerAccess() {
-    if (!backend.enabled()) return;
-    try {
-      const permission = await backend.ledgerAccess();
-      if (this.data.ledgerVisible !== Boolean(permission.ledgerAdmin)) {
-        this.setData({ ledgerVisible: Boolean(permission.ledgerAdmin) }, () => this.refresh());
-      }
-    } catch (error) {
-      console.warn('ledger access check failed', error.message || error);
-    }
-  },
-
   chooseFilter(event) {
     const activeFilter = event.currentTarget.dataset.id;
-    if (activeFilter === 'ledger' && !this.data.ledgerVisible) return;
     this.setData({
       activeFilter,
       subFilter: 'all',

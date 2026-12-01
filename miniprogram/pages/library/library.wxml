@@ -63,7 +63,7 @@
         <text>¥{{item.amount}}</text>
       </view>
     </view>
-    <view class="local-ledger-note">私人数据库 · 仅账本管理员可查看</view>
+    <view class="local-ledger-note">私人数据库 · 仅当前微信用户可查看</view>
   </view>
   <view wx:elif="{{activeFilter === 'gym'}}" class="activity-summary">
     <view class="activity-summary-head">

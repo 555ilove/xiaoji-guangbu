@@ -14,37 +14,17 @@ Page({
     stats: {},
     cloudEnabled: Boolean(config.cloudEnv),
     apiEnabled: backend.enabled(),
-    ledgerVisible: true,
     syncing: false,
     syncedAt: '',
-    syncCopy: '手记、偏好和账本可同步，账本仅管理员可查看'
+    syncCopy: '手记、偏好和账本可同步，仅当前微信用户可访问'
   },
 
   onShow() {
-    this.refreshStats();
-    if (backend.enabled()) this.refreshLedgerAccess();
-  },
-
-  refreshStats() {
     const profile = store.getProfile();
-    const stats = store.stats();
-    if (!this.data.ledgerVisible) stats.bills = 0;
     this.setData({
       profile: { ...profile, avatar: String(profile.name || '旅').slice(0, 1) },
-      stats
+      stats: store.stats()
     });
-  },
-
-  async refreshLedgerAccess() {
-    try {
-      const permission = await backend.ledgerAccess();
-      const ledgerVisible = Boolean(permission.ledgerAdmin);
-      if (this.data.ledgerVisible !== ledgerVisible) {
-        this.setData({ ledgerVisible }, () => this.refreshStats());
-      }
-    } catch (error) {
-      console.warn('ledger access check failed', error.message || error);
-    }
   },
 
   onNameInput(event) {
