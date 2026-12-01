@@ -1,6 +1,6 @@
 const https = require('https');
 
-const BASE_URL = 'https://api.bgm.tv';
+const BASE_URL = (process.env.BANGUMI_BASE_URL || 'https://api.bgm.tv').replace(/\/+$/, '');
 const USER_AGENT = 'XiaojiGuangbu/1.0 (https://github.com/555ilove/xiaoji-guangbu)';
 
 function requestJson(method, pathname, body = null, timeoutMs = 1600) {
