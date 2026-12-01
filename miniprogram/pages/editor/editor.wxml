@@ -273,7 +273,7 @@
         </view>
         <button class="reminder-toggle {{movie.reminder ? 'active' : ''}}" bindtap="toggleReminder">
           <view class="switch"><view></view></view>
-          <text>更新时提醒我</text>
+          <text>在首页显示更新提醒</text>
         </button>
       </view>
 
