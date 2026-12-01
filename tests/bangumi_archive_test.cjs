@@ -18,7 +18,8 @@ async function main() {
   assert.equal(search.items[0].year, '2026');
   assert.equal(search.items[0].totalEpisodes, '1');
   assert.equal(search.items[0].externalRating, '7.5');
-  assert.match(search.items[0].coverUrl, /^https:\/\/lain\.bgm\.tv\//);
+  assert.match(search.items[0].coverUrl, /^https:\/\/wsrv\.nl\//);
+  assert.match(decodeURIComponent(search.items[0].coverUrl), /lain\.bgm\.tv/);
   assert.equal(search.items[0].providerLabel, 'Bangumi');
 
   const detail = await bangumi.main({

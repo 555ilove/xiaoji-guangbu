@@ -127,15 +127,18 @@ global.wx = {
   assert.match(uploaded.id, /^cloud:\/\//);
   assert.equal(uploaded.video, false);
   assert.ok(calls.some(call => call.data.action === 'media.register'));
-  const catalog = await backend.searchCatalog('芙莉莲');
-  assert.equal(catalog.items[0].catalogId, 'demo-frieren');
-  assert.ok(catalog.items.some(item => item.provider === 'bangumi'));
+  const catalogResult = await backend.searchCatalog('芙莉莲');
+  assert.equal(catalogResult.items[0].catalogId, 'demo-frieren');
+  assert.ok(catalogResult.items.some(item => item.provider === 'bangumi'));
   const catalogDetail = await backend.catalogItem('tmdb:movie:438631');
   assert.equal(catalogDetail.title, '沙丘');
   assert.equal(catalogDetail.runtime, '155 分钟');
   const bangumiDetail = await backend.catalogItem('bangumi:anime:401');
   assert.equal(bangumiDetail.title, '飙马野郎');
   assert.equal(bangumiDetail.totalEpisodes, '24');
+  const catalog = require('../miniprogram/utils/catalog');
+  const catalogBangumiDetail = await catalog.detail('bangumi:anime:401');
+  assert.equal(catalogBangumiDetail.title, '飙马野郎');
 
   console.log('MINIPROGRAM CLOUD CLIENT PASS');
 })().catch(error => {

@@ -37,10 +37,12 @@ function find(id) {
 
 function detail(id) {
   const demo = find(id);
-  if (!backend.enabled() || !String(id || '').startsWith('tmdb:')) {
-    return Promise.resolve(demo);
+  if (!backend.enabled()) return Promise.resolve(demo);
+  const catalogId = String(id || '');
+  if (!catalogId.startsWith('tmdb:') && !catalogId.startsWith('bangumi:')) {
+    return Promise.resolve(null);
   }
-  return backend.catalogItem(id).catch(() => demo);
+  return backend.catalogItem(catalogId).catch(() => demo);
 }
 
 module.exports = { search, find, detail, all: catalog };

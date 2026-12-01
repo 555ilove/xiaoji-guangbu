@@ -106,9 +106,18 @@ function posterStyle(tone) {
   return `background: linear-gradient(145deg, ${colors[0]}, ${colors[1]});`;
 }
 
+function displayCoverUrl(url) {
+  const value = String(url || '');
+  if (!value || value.startsWith('https://wsrv.nl/') || !value.includes('lain.bgm.tv')) {
+    return value;
+  }
+  return `https://wsrv.nl/?url=${encodeURIComponent(value)}&w=500&h=750&fit=cover`;
+}
+
 function decorateCatalog(item) {
   return {
     ...item,
+    coverUrl: displayCoverUrl(item.coverUrl),
     posterStyle: posterStyle(item.tone),
     castText: (item.cast || []).join(' / ')
   };
@@ -322,9 +331,10 @@ Page({
     this.setData({ 'movie.searching': true });
     this._movieSearchTimer = setTimeout(async () => {
       const results = await catalog.search(query);
+      const providers = [...new Set(results.map(item => item.providerLabel).filter(Boolean))];
       this.setData({
         'movie.results': results.map(decorateCatalog),
-        'movie.catalogSource': results[0]?.providerLabel || '演示目录',
+        'movie.catalogSource': providers.join(' / ') || '演示目录',
         'movie.searching': false
       });
     }, 220);

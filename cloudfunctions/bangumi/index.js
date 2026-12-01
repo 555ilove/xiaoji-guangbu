@@ -103,12 +103,17 @@ function matchScore(record, normalizedQuery, tokens) {
   return score;
 }
 
+function proxyCover(url) {
+  if (!url) return '';
+  return `https://wsrv.nl/?url=${encodeURIComponent(url)}&w=500&h=750&fit=cover`;
+}
+
 function coverForRecord(record) {
   const cover = String(record[10] || '');
-  if (cover.startsWith('covers/')) {
-    return `https://tuotuogehh.github.io/anime-archive/${cover}`;
-  }
-  return cover;
+  const source = cover.startsWith('covers/')
+    ? `https://tuotuogehh.github.io/anime-archive/${cover}`
+    : cover;
+  return proxyCover(source);
 }
 
 function mapArchiveItem(record) {
@@ -318,7 +323,9 @@ function mapLiveItem(row) {
     cast: [],
     externalRating: row.rating && row.rating.score ? Number(row.rating.score).toFixed(1) : '',
     ratingSource: 'Bangumi',
-    coverUrl: row.images && (row.images.large || row.images.common || row.images.medium) || '',
+    coverUrl: proxyCover(
+      row.images && (row.images.large || row.images.common || row.images.medium)
+    ),
     sourceUrl: `https://bgm.tv/subject/${row.id}`,
     dataSource: 'Bangumi 官方 API',
     tone: ['#597d70', '#17252b'],

@@ -169,7 +169,7 @@
           <view class="result-copy">
             <text>{{item.title}}</text>
             <text>{{item.originalTitle}}</text>
-            <text>{{item.year}} · {{item.region}} · {{item.format}}</text>
+            <text>{{item.providerLabel}} · {{item.year}} · {{item.region}} · {{item.format}}</text>
           </view>
           <text class="result-add">＋</text>
         </button>
