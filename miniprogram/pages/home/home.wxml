@@ -1,0 +1,52 @@
+<view class="page home-page page-enter">
+  <view class="home-stage">
+    <image wx:if="{{feature}}" class="stage-image" src="{{feature.cover}}" mode="aspectFill"></image>
+    <view class="stage-shade"></view>
+
+    <view class="stage-header" style="padding-top: {{chrome.top}}px; padding-right: {{chrome.right}}px;">
+      <view class="header-row" style="min-height: {{chrome.height}}px;">
+        <text class="page-name">私人放映厅</text>
+        <button class="profile-chip glass-pill" bindtap="openSettings" aria-label="个人空间">
+          <text class="chip-avatar">{{profile.avatar}}</text><text class="chip-name">{{profile.name}}</text>
+        </button>
+      </view>
+    </view>
+
+    <button wx:if="{{feature}}" class="stage-entry" bindtap="openFeature" aria-label="打开手记：{{feature.title}}">
+      <view class="stage-caption">
+        <text class="stage-meta">{{feature.typeLabel}}　·　{{feature.stageDate}}</text>
+        <view class="title-row">
+          <text class="stage-title">{{feature.title}}</text>
+          <view class="entry-arrow" aria-hidden="true"></view>
+        </view>
+        <text wx:if="{{feature.noteText}}" class="stage-note">{{feature.noteText}}</text>
+      </view>
+    </button>
+    <button wx:else class="stage-entry" bindtap="openEditor" data-type="moment">
+      <view class="stage-caption">
+        <view class="title-row"><text class="stage-title">写下第一篇手记</text><view class="entry-arrow"></view></view>
+      </view>
+    </button>
+  </view>
+
+  <view class="home-body">
+    <view class="shelf-heading">最近手记</view>
+    <view class="module-grid">
+      <button wx:for="{{modules}}" wx:key="kind" class="module-card module-{{item.kind}}" data-kind="{{item.kind}}" bindtap="openModule" aria-label="{{item.label}}，{{item.caption}}">
+        <image wx:if="{{item.kind !== 'ledger'}}" class="module-image" src="{{item.cover}}" mode="aspectFill"></image>
+        <image wx:else class="wallet-mark" src="/assets/wallet.svg" mode="aspectFit"></image>
+        <view class="module-copy"><text class="module-label">{{item.label}}</text><text class="module-caption">{{item.caption}}</text></view>
+      </button>
+    </view>
+
+    <button wx:if="{{watchAlert}}" class="journal-row reminder-row" data-id="{{watchAlert.id}}" bindtap="openDetail">
+      <view class="row-copy">
+        <text class="reminder-time">追更提醒　·　{{watchAlert.airText}}</text>
+        <text class="row-title">{{watchAlert.title}} · {{watchAlert.nextEpisodeLabel}}</text>
+      </view>
+      <view class="row-arrow"></view>
+    </button>
+
+  </view>
+  <bottom-nav active="home"></bottom-nav>
+</view>

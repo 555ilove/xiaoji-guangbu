@@ -1,0 +1,6 @@
+.env
+.env.local
+data/*
+uploads/*
+!data/.gitkeep
+!uploads/.gitkeep

@@ -1,0 +1,95 @@
+<import src="/templates/chrome.wxml"/>
+<view class="page settings-page page-enter">
+  <view class="sheet-surface" style="margin-top: {{chrome.bottom}}px">
+    <template is="sheet-header" data="{{title: '个人空间'}}"/>
+
+
+  <view class="settings-head">
+    <view class="profile-avatar">{{profile.avatar}}</view>
+    <view>
+      <text class="settings-title">{{profile.name}}</text>
+      <text class="settings-copy">私人生活空间 · 数据只属于你</text>
+    </view>
+  </view>
+
+  <view class="settings-card glass">
+    <view class="field">
+      <text class="field-label">我的称呼</text>
+      <input class="input" value="{{profile.name}}" maxlength="16" bindinput="onNameInput" />
+    </view>
+    <button class="secondary" bindtap="saveProfile">保存称呼</button>
+  </view>
+
+  <view class="section-title">
+    <text>数据概览</text>
+    <text>共 {{stats.total || 0}} 条 · {{stats.samples || 0}} 条示例</text>
+  </view>
+  <view class="stats-grid">
+    <view><text>{{stats.moments || 0}}</text><text>生活瞬间</text></view>
+    <view><text>{{stats.movies || 0}}</text><text>观影手记</text></view>
+    <view><text>{{stats.workouts || 0}}</text><text>训练日志</text></view>
+    <view><text>{{stats.bills || 0}}</text><text>日常账本</text></view>
+  </view>
+
+  <view class="section-title">
+    <text>备份与恢复</text>
+    <text>{{apiEnabled ? '本地优先同步' : '本地备份'}}</text>
+  </view>
+  <view class="settings-card glass">
+    <button class="settings-row" data-action="sync" bindtap="syncNow" disabled="{{syncing}}">
+      <view>
+        <text>{{syncing ? '正在同步' : (apiEnabled ? '立即同步到云端' : '云端同步未配置')}}</text>
+        <text>{{syncCopy}}</text>
+      </view>
+      <text class="chevron">›</text>
+    </button>
+    <button class="settings-row" bindtap="exportData">
+      <view>
+        <text>复制数据备份</text>
+        <text>包含记录、元数据和偏好设置</text>
+      </view>
+      <text class="chevron">›</text>
+    </button>
+    <button class="settings-row" bindtap="importData">
+      <view>
+        <text>从剪贴板合并</text>
+        <text>适用于迁移到同一微信账号的另一个设备</text>
+      </view>
+      <text class="chevron">›</text>
+    </button>
+    <view class="backup-warning">剪贴板备份不包含照片和视频文件；启用云端同步后会补齐附件迁移。</view>
+  </view>
+
+  <view class="section-title">
+    <text>数据管理</text>
+    <text>谨慎操作</text>
+  </view>
+  <view class="settings-card glass">
+    <button class="settings-row" bindtap="clearSamples">
+      <view><text>清除示例记录</text><text>保留你创建的全部内容</text></view>
+      <text class="chevron">›</text>
+    </button>
+    <button class="settings-row danger-row" bindtap="clearAll">
+      <view><text>清除全部记录</text><text>删除后无法恢复</text></view>
+      <text class="chevron">›</text>
+    </button>
+  </view>
+
+  <view class="section-title">
+    <text>当前运行方式</text>
+  </view>
+  <view class="runtime-card">
+    <view><text>本地存储</text><text>已启用</text></view>
+    <view><text>微信云开发</text><text>{{cloudEnabled ? '已配置' : '未配置'}}</text></view>
+    <view><text>统一后端服务</text><text>{{apiEnabled ? '已配置' : '未配置'}}</text></view>
+    <view><text>影视目录接口</text><text>{{apiEnabled ? '可切换真实目录' : '演示资料'}}</text></view>
+  </view>
+
+  <view class="privacy-note">
+    <text>隐私说明</text>
+    <text>记录默认保存在当前微信设备。只有配置后端地址并主动同步后，数据才会离开设备。</text>
+  </view>
+
+
+  </view>
+</view>

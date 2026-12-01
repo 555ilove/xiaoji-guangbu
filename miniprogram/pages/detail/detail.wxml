@@ -1,0 +1,147 @@
+<import src="/templates/chrome.wxml"/>
+<view class="page detail-page page-enter" wx:if="{{entry}}">
+  <view class="sheet-surface" style="margin-top: {{chrome.bottom}}px">
+    <template is="sheet-header" data="{{title: typeLabel}}"/>
+
+  <view class="detail-heading">
+    <text class="detail-time">{{entry.date}}　{{entry.time}}</text>
+    <text class="detail-title">{{entry.title}}</text>
+  </view>
+  <image wx:if="{{entry.kind !== 'ledger' && (entry.kind !== 'moment' || !meta.attachments.length)}}" class="detail-art" src="{{heroCover}}" mode="aspectFill"></image>
+  <view class="detail-body">
+    <block wx:if="{{entry.kind === 'moment'}}">
+      <view wx:if="{{meta.attachments.length}}" class="moment-gallery count-{{meta.attachments.length}}">
+        <view wx:for="{{meta.attachments}}" wx:key="_key" class="gallery-item">
+          <video
+            wx:if="{{item.type === 'video'}}"
+            class="gallery-media"
+            src="{{item.filePath || item.mediaUrl}}"
+            controls
+          ></video>
+          <image
+            wx:else
+            class="gallery-media"
+            src="{{item.filePath || item.mediaUrl}}"
+            mode="aspectFill"
+            data-path="{{item.filePath || item.mediaUrl}}"
+            bindtap="previewImage"
+          ></image>
+        </view>
+      </view>
+      <view class="moment-info glass">
+        <view class="moment-top">
+          <text class="mood-pill">{{meta.moodLabel}}</text>
+          <text wx:if="{{entry.favorite}}" class="kept-pill">珍藏此刻</text>
+        </view>
+        <view class="info-grid">
+          <view wx:if="{{entry.location}}"><text>地点</text><text>{{entry.location}}</text></view>
+          <view wx:if="{{entry.people}}"><text>一起</text><text>{{entry.people}}</text></view>
+          <view wx:if="{{entry.weather}}"><text>天气</text><text>{{entry.weather}}</text></view>
+          <view wx:if="{{entry.momentType}}"><text>回忆</text><text>{{entry.momentType}}</text></view>
+        </view>
+        <view wx:if="{{meta.tagList.length}}" class="tag-wrap">
+          <text wx:for="{{meta.tagList}}" wx:key="*this">{{item}}</text>
+        </view>
+      </view>
+    </block>
+
+    <block wx:elif="{{entry.kind === 'movie'}}">
+      <view class="movie-card glass">
+        <view class="movie-main">
+          <view class="movie-poster" style="{{meta.catalog.posterStyle}}">
+            <image wx:if="{{meta.catalog.coverUrl}}" src="{{meta.catalog.coverUrl}}" mode="aspectFill"></image>
+            <text wx:else>{{meta.catalog.posterMark || '影'}}</text>
+          </view>
+          <view class="movie-copy">
+            <text class="movie-kicker">{{entry.format}} · {{meta.catalog.year}}</text>
+            <text class="movie-original">{{meta.catalog.originalTitle || entry.title}}</text>
+            <text class="movie-facts">{{meta.catalog.region}} · {{meta.catalog.runtime}}</text>
+            <view class="movie-status-row">
+              <text>{{meta.statusText}}</text>
+              <text wx:if="{{meta.progressText}}">{{meta.progressText}}</text>
+            </view>
+          </view>
+        </view>
+        <view wx:if="{{meta.nextAirText}}" class="next-air">
+          <view class="next-air-dot"></view>
+          <view>
+            <text>{{meta.nextEpisodeText}}</text>
+            <text>{{meta.nextAirText}}</text>
+          </view>
+          <text>{{entry.reminder ? '提醒已开启' : '未开启提醒'}}</text>
+        </view>
+        <view wx:if="{{meta.catalog.overview}}" class="movie-overview">
+          <text>{{meta.catalog.overview}}</text>
+          <text wx:if="{{meta.catalog.castText}}">主要演职员 · {{meta.catalog.castText}}</text>
+        </view>
+      </view>
+    </block>
+
+    <view wx:elif="{{entry.kind === 'ledger'}}" class="bill-detail">
+      <view><image src="/assets/wallet.svg" mode="aspectFit"></image><text>{{meta.direction}} · 人民币</text></view>
+      <text class="bill-value">{{meta.amount}}</text>
+    </view>
+    <block wx:else>
+      <view wx:if="{{meta.isCardio}}" class="cardio-card">
+        <view class="cardio-main glass">
+          <view><text>{{entry.minutes || '—'}}</text><text>分钟</text></view>
+          <view><text>{{entry.distance || '—'}}</text><text>公里</text></view>
+          <view><text>{{entry.avgHeartRate || '—'}}</text><text>平均心率</text></view>
+        </view>
+        <view class="cardio-meta">
+          <text>{{entry.cardioType}}</text>
+          <text wx:if="{{entry.calories}}">{{entry.calories}} 千卡</text>
+          <text>{{entry.intensity}}</text>
+        </view>
+      </view>
+      <block wx:else>
+        <view class="workout-metrics glass">
+          <view><text>{{meta.volume}}</text><text>容量 kg</text></view>
+          <view><text>{{meta.sets}}</text><text>组数</text></view>
+          <view><text>{{meta.top1rm || '—'}}</text><text>估算 1RM</text></view>
+        </view>
+        <view class="training-meta-line">
+          <text wx:if="{{entry.minutes}}">{{entry.minutes}} 分钟</text>
+          <text wx:if="{{entry.sessionRpe}}">训练 RPE {{entry.sessionRpe}}</text>
+          <text wx:if="{{entry.bodyWeight}}">体重 {{entry.bodyWeight}} kg</text>
+          <text wx:if="{{entry.trainingPlace}}">{{entry.trainingPlace}}</text>
+        </view>
+        <view class="exercise-details">
+          <view wx:for="{{meta.exercises}}" wx:key="_key" class="exercise-detail glass">
+            <view class="exercise-detail-head">
+              <text>{{item.name}}</text>
+              <text>动作 {{index + 1}}</text>
+            </view>
+            <text class="exercise-load">{{item.loadText}}</text>
+            <text wx:if="{{item.note}}" class="exercise-note">{{item.note}}</text>
+            <view class="set-table">
+              <view class="set-table-head">
+                <text>组</text><text>类型</text><text>负重</text><text>次数</text><text>RPE</text>
+              </view>
+              <view wx:for="{{item.sets}}" wx:key="_key" wx:for-item="set" wx:for-index="setIndex" class="set-table-row">
+                <text>{{setIndex + 1}}</text>
+                <text>{{set.type}}</text>
+                <text>{{set.kgText}}</text>
+                <text>{{set.reps}}</text>
+                <text>{{set.rpe || '—'}}</text>
+              </view>
+            </view>
+          </view>
+        </view>
+      </block>
+    </block>
+
+    <view wx:if="{{entry.kind === 'movie' && entry.stars}}" class="personal-stars">我的评分　<text>{{starLabel}}</text></view>
+    <view wx:if="{{entry.note}}" class="note-block">
+      <text>{{entry.note}}</text>
+    </view>
+
+    <text wx:if="{{entry.sample}}" class="detail-time">示例手记</text>
+    <view class="detail-actions">
+      <button wx:if="{{entry.kind === 'movie' && meta.canAdvance}}" class="secondary advance-button" bindtap="advanceEpisode">＋1 集</button>
+      <button class="secondary" bindtap="edit">编辑</button>
+      <button class="secondary danger" bindtap="remove">删除</button>
+    </view>
+  </view>
+  </view>
+</view>

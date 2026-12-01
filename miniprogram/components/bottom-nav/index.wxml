@@ -1,0 +1,15 @@
+<view class="nav-shell">
+  <view class="nav glass-pill">
+    <button class="nav-item {{active === 'home' ? 'active' : ''}}" data-page="home" bindtap="navigate" aria-label="放映厅">
+      <view class="nav-icon play-icon"></view>
+      <text>放映厅</text>
+    </button>
+    <button class="nav-item {{active === 'library' ? 'active' : ''}}" data-page="library" bindtap="navigate" aria-label="回看">
+      <view class="nav-icon library-icon"></view>
+      <text>回看</text>
+    </button>
+  </view>
+  <button class="fab" bindtap="create" aria-label="记一笔">
+    <view class="fab-plus"></view>
+  </button>
+</view>

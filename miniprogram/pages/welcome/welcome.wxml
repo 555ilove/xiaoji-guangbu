@@ -1,0 +1,59 @@
+<view class="welcome-page page-enter" style="padding-top: {{chrome.bottom}}px">
+  <image class="welcome-bg" src="/assets/river.jpg" mode="aspectFill"></image>
+  <view class="welcome-scrim"></view>
+  <canvas type="2d" id="starfield" class="stars"></canvas>
+  <view class="welcome-top">
+    <text class="welcome-date">{{dateLabel}}</text>
+    <view class="weather">
+      <text class="weather-dot">☼</text>
+      <text>{{weather}}</text>
+    </view>
+  </view>
+
+  <view class="welcome-center">
+    <view class="planet-stage">
+      <canvas id="planet" type="2d" class="planet-canvas" bindtouchstart="startDrag" catchtouchmove="dragPlanet" bindtouchend="endDrag" bindtouchcancel="endDrag"></canvas>
+      <image wx:if="{{!canvasReady}}" class="planet-fallback" src="/assets/planets/{{planetId}}.png" mode="aspectFit"></image>
+    </view>
+
+    <view class="planet-meta">
+      <button class="planet-step" data-delta="-1" bindtap="stepPlanet">‹</button>
+      <text>{{planetName}} · {{planetTag}}</text>
+      <button class="planet-step" data-delta="1" bindtap="stepPlanet">›</button>
+    </view>
+    <view class="planet-dots">
+      <button
+        wx:for="{{planets}}"
+        wx:key="id"
+        class="planet-dot {{index === planetIndex ? 'active' : ''}}"
+        style="background: {{item.color}}"
+        data-index="{{index}}"
+        bindtap="choosePlanet"
+        aria-label="{{item.name}}"
+      ></button>
+    </view>
+
+    <text class="greeting">{{greeting}}</text>
+    <view class="welcome-title">
+      <text>欢迎回来</text>
+      <input
+        class="name-input"
+        value="{{name}}"
+        maxlength="16"
+        placeholder="旅人"
+        confirm-type="done"
+        bindinput="onNameInput"
+        bindconfirm="enter"
+      />
+    </view>
+
+    <button class="enter-button" bindtap="enter">
+      <text>进入</text>
+      <text class="arrow">→</text>
+    </button>
+  </view>
+
+  <view class="welcome-foot">
+    <text>小迹光簿</text>
+  </view>
+</view>

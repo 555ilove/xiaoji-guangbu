@@ -1,0 +1,423 @@
+.detail-page {
+  padding:0;
+  background:#080a0f;
+}
+
+.detail-heading {
+  padding:16px 16px 10px;
+}
+
+.detail-time {
+  display:block;
+  color:#aeb8c7;
+  font-size:12px;
+  line-height:1.4;
+}
+
+.detail-title {
+  display:block;
+  margin-top:6px;
+  color:#f5f7fb;
+  font-size:22px;
+  font-weight:700;
+  line-height:1.3;
+}
+
+.detail-art {
+  display:block;
+  width:calc(100% - 32px);
+  height:auto;
+  aspect-ratio:1.7;
+  margin:0 16px;
+  border-radius:8px;
+}
+
+.detail-body {
+  padding:12px 16px max(18px,env(safe-area-inset-bottom));
+}
+
+.personal-stars {
+  margin-top:12px;
+  font-size:12px;
+  color:#aeb8c7;
+}
+
+.personal-stars text {
+  color:#ffd89b;
+}.moment-gallery {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7rpx;
+  margin-bottom: 16rpx;
+}
+
+.gallery-item {
+  aspect-ratio: 1;
+  overflow: hidden;
+  border: 1rpx solid rgba(255, 255, 255, 0.13);
+  border-radius: 10rpx;
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.count-2 .gallery-item:first-child {
+  grid-column: span 2;
+  grid-row: span 2;
+}
+
+.gallery-media {
+  width: 100%;
+  height: 100%;
+}
+
+.moment-info,
+.movie-card {
+  padding: 20rpx;
+  border-radius: 16rpx;
+}
+
+.moment-top {
+  display: flex;
+  gap: 8rpx;
+}
+
+.mood-pill,
+.kept-pill {
+  padding: 4rpx 12rpx;
+  border: 1rpx solid rgba(255, 255, 255, 0.1);
+  border-radius: 999rpx;
+  background: rgba(255, 255, 255, 0.055);
+  color: rgba(227, 239, 251, 0.72);
+  font-size: 17rpx;
+}
+
+.kept-pill {
+  color: rgba(255, 218, 155, 0.78);
+}
+
+.info-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 17rpx;
+  margin-top: 19rpx;
+}
+
+.info-grid view {
+  display: grid;
+  gap: 2rpx;
+}
+
+.info-grid text:first-child {
+  color: rgba(183, 210, 229, 0.34);
+  font-size: 16rpx;
+}
+
+.info-grid text:last-child {
+  color: rgba(232, 241, 250, 0.76);
+  font-size: 21rpx;
+}
+
+.tag-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7rpx;
+  margin-top: 18rpx;
+}
+
+.tag-wrap text {
+  padding: 4rpx 11rpx;
+  border: 1rpx solid rgba(255, 255, 255, 0.09);
+  border-radius: 999rpx;
+  background: rgba(255, 255, 255, 0.025);
+  color: rgba(205, 220, 237, 0.46);
+  font-size: 16rpx;
+}
+
+.movie-main {
+  display: grid;
+  grid-template-columns: 144rpx minmax(0, 1fr);
+  gap: 19rpx;
+}
+
+.movie-poster {
+  width: 144rpx;
+  height: 214rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border: 1rpx solid rgba(255, 255, 255, 0.14);
+  border-radius: 10rpx;
+  color: rgba(255, 255, 255, 0.74);
+  font-family: "Songti SC", "STSong", serif;
+  font-size: 40rpx;
+}
+
+.movie-poster image {
+  width: 100%;
+  height: 100%;
+}
+
+.movie-copy {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.movie-kicker {
+  color: rgba(127, 216, 251, 0.64);
+  font-size: 18rpx;
+}
+
+.movie-original {
+  margin-top: 7rpx;
+  color: rgba(245, 249, 255, 0.88);
+  font-size: 29rpx;
+  font-weight: 620;
+  line-height: 1.28;
+}
+
+.movie-facts {
+  margin-top: 7rpx;
+  color: rgba(204, 220, 237, 0.4);
+  font-size: 18rpx;
+}
+
+.movie-status-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7rpx;
+  margin-top: auto;
+}
+
+.movie-status-row text {
+  padding: 4rpx 10rpx;
+  border-radius: 999rpx;
+  background: rgba(102, 212, 255, 0.09);
+  color: rgba(139, 223, 255, 0.74);
+  font-size: 16rpx;
+}
+
+.next-air {
+  display: flex;
+  align-items: center;
+  gap: 11rpx;
+  margin-top: 17rpx;
+  padding: 13rpx;
+  border: 1rpx solid rgba(255, 200, 116, 0.15);
+  border-radius: 12rpx;
+  background: rgba(255, 186, 90, 0.055);
+}
+
+.next-air-dot {
+  width: 8rpx;
+  height: 8rpx;
+  flex: none;
+  border-radius: 50%;
+  background: #ffd08c;
+  box-shadow: 0 0 14rpx rgba(255, 197, 109, 0.6);
+}
+
+.next-air view {
+  flex: 1;
+  display: grid;
+  gap: 2rpx;
+}
+
+.next-air view text:first-child {
+  color: rgba(255, 216, 158, 0.54);
+  font-size: 16rpx;
+}
+
+.next-air view text:last-child {
+  color: rgba(255, 241, 222, 0.84);
+  font-size: 20rpx;
+}
+
+.next-air > text {
+  color: rgba(205, 220, 237, 0.35);
+  font-size: 15rpx;
+}
+
+.movie-overview {
+  margin-top: 17rpx;
+  padding-top: 15rpx;
+  border-top: 1rpx solid rgba(255, 255, 255, 0.07);
+}
+
+.movie-overview text:first-child {
+  display: block;
+  color: rgba(220, 232, 245, 0.62);
+  font-size: 20rpx;
+  line-height: 1.66;
+}
+
+.movie-overview text:last-child {
+  display: block;
+  margin-top: 9rpx;
+  color: rgba(201, 218, 235, 0.36);
+  font-size: 17rpx;
+}
+
+.workout-metrics,
+.cardio-main {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rpx;
+  overflow: hidden;
+  border-radius: 16rpx;
+}
+
+.workout-metrics view,
+.cardio-main view {
+  display: grid;
+  gap: 2rpx;
+  padding: 19rpx 11rpx;
+  background: rgba(8, 13, 20, 0.38);
+}
+
+.workout-metrics text:first-child,
+.cardio-main text:first-child {
+  color: #ffffff;
+  font-size: 33rpx;
+  font-weight: 660;
+}
+
+.workout-metrics text:last-child,
+.cardio-main text:last-child {
+  color: rgba(195, 216, 232, 0.36);
+  font-size: 16rpx;
+}
+
+.training-meta-line,
+.cardio-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7rpx;
+  margin: 13rpx 0;
+}
+
+.training-meta-line text,
+.cardio-meta text {
+  padding: 4rpx 10rpx;
+  border-radius: 999rpx;
+  background: rgba(255, 255, 255, 0.045);
+  color: rgba(203, 219, 236, 0.46);
+  font-size: 16rpx;
+}
+
+.exercise-details {
+  display: grid;
+  gap: 12rpx;
+}
+
+.exercise-detail {
+  padding: 17rpx;
+  border-radius: 14rpx;
+}
+
+.exercise-detail-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.exercise-detail-head text:first-child {
+  color: rgba(246, 250, 255, 0.9);
+  font-size: 26rpx;
+  font-weight: 620;
+}
+
+.exercise-detail-head text:last-child {
+  color: rgba(111, 211, 249, 0.5);
+  font-size: 16rpx;
+}
+
+.exercise-load {
+  display: block;
+  margin-top: 3rpx;
+  color: rgba(201, 218, 235, 0.36);
+  font-size: 17rpx;
+}
+
+.exercise-note {
+  display: block;
+  margin-top: 8rpx;
+  color: rgba(207, 222, 239, 0.44);
+  font-size: 17rpx;
+}
+
+.set-table {
+  margin-top: 13rpx;
+}
+
+.set-table-head,
+.set-table-row {
+  display: grid;
+  grid-template-columns: 0.55fr 0.8fr 1.2fr 0.8fr 0.7fr;
+  gap: 5rpx;
+  padding: 8rpx 2rpx;
+  text-align: center;
+}
+
+.set-table-head {
+  color: rgba(188, 211, 230, 0.3);
+  font-size: 15rpx;
+}
+
+.set-table-row {
+  border-top: 1rpx solid rgba(255, 255, 255, 0.055);
+  color: rgba(217, 230, 243, 0.6);
+  font-size: 17rpx;
+}
+
+.note-block {
+  margin-top: 20rpx;
+  padding: 17rpx 18rpx;
+  border-left: 2rpx solid rgba(102, 212, 255, 0.3);
+  border-radius: 0 12rpx 12rpx 0;
+  background: linear-gradient(90deg, rgba(84, 180, 220, 0.055), transparent);
+  color: rgba(224, 235, 247, 0.68);
+  font-size: 22rpx;
+  line-height: 1.72;
+}
+
+.detail-actions {
+  display: flex;
+  gap: 9rpx;
+  margin-top: 28rpx;
+}
+
+.detail-actions button {
+  flex: 1;
+}
+
+.advance-button {
+  color: #8cddff;
+  border-color: rgba(102, 212, 255, 0.2);
+  background: rgba(102, 212, 255, 0.08);
+}
+
+.detail-actions button {
+  border-radius:8px;
+  font-size:14px;
+}
+
+.note-block {
+  margin:12px 0;
+  padding:0;
+  border:0;
+  background:transparent;
+  color:#f5f7fb;
+  font-size:15px;
+  line-height:1.6;
+}
+
+.bill-detail {
+  padding: 20px;
+  border: 1px solid rgba(163,210,180,.24);
+  border-radius: 12px;
+  background: linear-gradient(135deg,#243c32,#19241f);
+}
+.bill-detail view { display: flex; align-items: center; gap: 8px; color: #b8d4c0; font-size: 13px; }
+.bill-detail image { width: 22px; height: 22px; }
+.bill-value { display: block; margin-top: 12px; color: #e1f2e6; font-size: 32px; font-variant-numeric: tabular-nums; }

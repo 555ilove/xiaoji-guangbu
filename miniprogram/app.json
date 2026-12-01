@@ -1,0 +1,20 @@
+{
+  "pages": [
+    "pages/welcome/welcome",
+    "pages/home/home",
+    "pages/library/library",
+    "pages/editor/editor",
+    "pages/detail/detail",
+    "pages/settings/settings"
+  ],
+  "window": {
+    "navigationBarBackgroundColor": "#090d14",
+    "navigationBarTextStyle": "white",
+    "navigationBarTitleText": "小迹光簿",
+    "backgroundColor": "#080b11",
+    "backgroundTextStyle": "dark"
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json",
+  "lazyCodeLoading": "requiredComponents"
+}

@@ -1,0 +1,149 @@
+{
+  "project": "日子有迹",
+  "baselineVersion": "web-baseline-2026-11-30",
+  "generatedAt": "2026-11-30T21:29:46+08:00",
+  "entry": "index.html",
+  "verification": "WEB BASELINE VERIFY PASS",
+  "files": [
+    {
+      "path": "参考截图/detail-desktop.png",
+      "bytes": 405689,
+      "sha256": "748d26d702410a7dba11749d49237685fc6e0340330a958d58a91f916fa629f2"
+    },
+    {
+      "path": "参考截图/detail-mobile.png",
+      "bytes": 151294,
+      "sha256": "9fd987963eb343ac5962b49475ae381b888d614bea953294b63d47eef89225ab"
+    },
+    {
+      "path": "参考截图/home-desktop.png",
+      "bytes": 958109,
+      "sha256": "5adcea008d2ecca8d07765266ac0ceff581df02e7288a6b96e16b75f3289edc3"
+    },
+    {
+      "path": "参考截图/home-mobile.png",
+      "bytes": 235594,
+      "sha256": "3796d9d99583ed0b09aa07902f294edc6bddfa317521efccd392566003d5bf29"
+    },
+    {
+      "path": "参考截图/library-desktop.png",
+      "bytes": 157522,
+      "sha256": "2d8753dc622157d4222bb61ddf2a53163b581458aa84602ca1b34271510837fb"
+    },
+    {
+      "path": "参考截图/library-mobile.png",
+      "bytes": 95149,
+      "sha256": "6b32ac3627bfba2a0a6599e873a5af36eda31a50da30060f8abd463cab3cc325"
+    },
+    {
+      "path": "参考截图/welcome-desktop.png",
+      "bytes": 721376,
+      "sha256": "6d5c5f7941c22e32308c210acbf1080530f690b610c1b09f4989bbde25557729"
+    },
+    {
+      "path": "参考截图/welcome-mobile.png",
+      "bytes": 231537,
+      "sha256": "e3128390257ee0d4d75411ade3338708ed252972a71897740986bb567af4641a"
+    },
+    {
+      "path": "设计说明.md",
+      "bytes": 7158,
+      "sha256": "665c57ed675c0b10428b8034a65188566be39e108a837631c1391e2d0fa45b58"
+    },
+    {
+      "path": "手机端预览.html",
+      "bytes": 1793,
+      "sha256": "ff21adc73f26db0f0826e9c07bb5195924c08a2ca11878c19a62faa14d3ff281"
+    },
+    {
+      "path": "双端同屏.html",
+      "bytes": 2660,
+      "sha256": "9e43d7ac719f85d8b6206305d2d7ecbb4e13aca9c191b3addf3dcc6e8a08302a"
+    },
+    {
+      "path": "AI_CONTEXT.md",
+      "bytes": 3083,
+      "sha256": "c4002527d700d56358d74eb3160cf6fe12927ace4db833e857ea4f3c63baf285"
+    },
+    {
+      "path": "assets/anime.jpg",
+      "bytes": 127671,
+      "sha256": "358d49c95fc3e9f3977f7409e2ab2766e6edbc45867f6e520b9050669a50bb44"
+    },
+    {
+      "path": "assets/cinema.jpg",
+      "bytes": 150246,
+      "sha256": "f213cb685120f9acc0d65ab995cb70ec47ae53a81c599d05bfc1d550571b06d0"
+    },
+    {
+      "path": "assets/food.jpg",
+      "bytes": 153533,
+      "sha256": "a8d452323502375d41fd41d046477fe181e21d7d5eea032cd5b6523fc70a6ef5"
+    },
+    {
+      "path": "assets/gym.jpg",
+      "bytes": 131424,
+      "sha256": "e1b19e7844c9acc77f2153ec31b0d5cd7d733cdef1085d40ecd09ea87749a4a8"
+    },
+    {
+      "path": "assets/river.jpg",
+      "bytes": 148651,
+      "sha256": "6002436f6ba52847df487d05272b1e60bf46074dca4158f146ec7631f7c45bde"
+    },
+    {
+      "path": "assets/run.jpg",
+      "bytes": 188959,
+      "sha256": "e99f0124800ed1e6d9d58cba5b4e2160d66e292a247d8d4abdd997afa4138903"
+    },
+    {
+      "path": "catalog.js",
+      "bytes": 9376,
+      "sha256": "977b80a7e1e01e4066cad00c3d189eac1a3975bdce7e19f6484ca1d1223ec920"
+    },
+    {
+      "path": "index.html",
+      "bytes": 12296,
+      "sha256": "84cf635843c45ee08a0d6b0296fb1a26fed05b58c78b3efd335f87962641c150"
+    },
+    {
+      "path": "interface.js",
+      "bytes": 35203,
+      "sha256": "b479fab3c8156624063e4fc4de38e99421d22a8574af805163b7b302e2e7f633"
+    },
+    {
+      "path": "journal.css",
+      "bytes": 84557,
+      "sha256": "e84a10b41ba10bcecb85adbd27f99cbf894a4614e0150984e34c63ad1372305c"
+    },
+    {
+      "path": "planet.js",
+      "bytes": 45116,
+      "sha256": "9db0a7c152f5c65efd7f6470b4e0967b7320cdb722f2aa5e2ed03d63f603e20c"
+    },
+    {
+      "path": "README.md",
+      "bytes": 15342,
+      "sha256": "4daced1bcc01352d5005d8179397c0bb99aea559428ea9da1ec0939abd9db437"
+    },
+    {
+      "path": "records.js",
+      "bytes": 55817,
+      "sha256": "24a1675512c82cc50a02bcc7fc6f6f5c56d1557c8fdcbc0c7ab29efe4277b11a"
+    },
+    {
+      "path": "river.svg",
+      "bytes": 4073,
+      "sha256": "a15c0e8cfb3ae4e3308bfee8079ad73831ef9940793ad834b2ade7701b5a647d"
+    },
+    {
+      "path": "storage.js",
+      "bytes": 14275,
+      "sha256": "ce506afbe62a6ffe73524c4877eaa1ec64030eafcf2a7304f5e7f88faa7477a2"
+    },
+    {
+      "path": "verify.cjs",
+      "bytes": 3796,
+      "sha256": "85df164f1587ad75357b2c6e9f5e760e73b971594918631d1b528c9598672d33"
+    }
+  ]
+}

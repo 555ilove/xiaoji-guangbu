@@ -1,0 +1,346 @@
+.settings-page {
+  padding-top: 28rpx;
+}
+
+.settings-head {
+  display: flex;
+  align-items: center;
+  gap: 18rpx;
+}
+
+.profile-avatar {
+  width: 92rpx;
+  height: 92rpx;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1rpx solid rgba(111, 217, 255, 0.25);
+  border-radius: 50%;
+  background: linear-gradient(145deg, rgba(102, 212, 255, 0.18), rgba(255, 255, 255, 0.04));
+  color: #91ddff;
+  font-family: "Songti SC", "STSong", serif;
+  font-size: 34rpx;
+}
+
+.settings-title {
+  display: block;
+  color: #ffffff;
+  font-size: 42rpx;
+  font-weight: 650;
+}
+
+.settings-copy {
+  display: block;
+  margin-top: 4rpx;
+  color: rgba(204, 220, 237, 0.4);
+  font-size: 20rpx;
+}
+
+.settings-card {
+  margin-top: 22rpx;
+  padding: 18rpx;
+  border-radius: 16rpx;
+}
+
+.settings-card .field {
+  margin-top: 4rpx;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10rpx;
+}
+
+.stats-grid view {
+  display: grid;
+  gap: 2rpx;
+  padding: 18rpx;
+  border: 1rpx solid rgba(255, 255, 255, 0.09);
+  border-radius: 14rpx;
+  background: rgba(255, 255, 255, 0.035);
+}
+
+.stats-grid text:first-child {
+  color: rgba(248, 251, 255, 0.92);
+  font-size: 38rpx;
+  font-weight: 620;
+}
+
+.stats-grid text:last-child {
+  color: rgba(202, 220, 236, 0.36);
+  font-size: 19rpx;
+}
+
+.settings-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14rpx;
+  padding: 17rpx 2rpx;
+  border-bottom: 1rpx solid rgba(255, 255, 255, 0.07);
+  text-align: left;
+}
+
+.settings-row:last-child {
+  border-bottom: 0;
+}
+
+.settings-row view {
+  display: grid;
+  gap: 2rpx;
+}
+
+.settings-row view text:first-child {
+  color: rgba(240, 247, 254, 0.82);
+  font-size: 23rpx;
+}
+
+.settings-row view text:last-child {
+  color: rgba(201, 219, 236, 0.34);
+  font-size: 18rpx;
+}
+
+.danger-row view text:first-child {
+  color: rgba(244, 158, 158, 0.78);
+}
+
+.backup-warning {
+  margin-top: 10rpx;
+  padding: 12rpx;
+  border-radius: 9rpx;
+  background: rgba(255, 190, 104, 0.055);
+  color: rgba(255, 215, 153, 0.45);
+  font-size: 17rpx;
+  line-height: 1.5;
+}
+
+.runtime-card {
+  overflow: hidden;
+  border: 1rpx solid rgba(255, 255, 255, 0.09);
+  border-radius: 14rpx;
+}
+
+.runtime-card view {
+  display: flex;
+  justify-content: space-between;
+  padding: 16rpx 18rpx;
+  border-bottom: 1rpx solid rgba(255, 255, 255, 0.065);
+  background: rgba(255, 255, 255, 0.025);
+  color: rgba(215, 229, 243, 0.48);
+  font-size: 20rpx;
+}
+
+.runtime-card view:last-child {
+  border-bottom: 0;
+}
+
+.runtime-card view text:last-child {
+  color: rgba(126, 219, 252, 0.62);
+}
+
+.privacy-note {
+  display: grid;
+  gap: 7rpx;
+  margin-top: 28rpx;
+  padding: 18rpx;
+  border-left: 2rpx solid rgba(102, 212, 255, 0.18);
+  color: rgba(203, 220, 237, 0.34);
+  font-size: 18rpx;
+  line-height: 1.6;
+}
+
+.privacy-note text:first-child {
+  color: rgba(212, 229, 244, 0.56);
+  font-size: 20rpx;
+}
+
+.settings-page {
+  overflow: hidden;
+  padding-top: 18rpx;
+}
+
+.settings-ambient {
+  position: absolute;
+  top: -130rpx;
+  left: -24%;
+  width: 148%;
+  height: 680rpx;
+  opacity: 0.2;
+  filter: blur(78rpx) saturate(145%);
+  pointer-events: none;
+}
+
+.settings-scrim {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 700rpx;
+  background: linear-gradient(180deg, rgba(7, 10, 15, 0.12), #07090e 88%);
+  pointer-events: none;
+}
+
+.settings-head,
+.settings-card,
+.settings-page .section-title,
+.stats-grid,
+.runtime-card,
+.privacy-note {
+  position: relative;
+  z-index: 1;
+}
+
+.settings-head {
+  min-height: 128rpx;
+  padding: 18rpx;
+  border: 1rpx solid rgba(255, 255, 255, 0.15);
+  border-radius: 18rpx;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.035));
+  box-shadow:
+    inset 0 1rpx 0 rgba(255, 255, 255, 0.18),
+    0 18rpx 44rpx rgba(0, 0, 0, 0.2);
+  -webkit-backdrop-filter: blur(24rpx) saturate(170%);
+  backdrop-filter: blur(24rpx) saturate(170%);
+  animation: riseIn 480ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.profile-avatar {
+  width: 88rpx;
+  height: 88rpx;
+  border-color: rgba(255, 255, 255, 0.32);
+  background: linear-gradient(145deg, #a8e9ff, #58c9f6);
+  box-shadow:
+    inset 0 2rpx 0 rgba(255, 255, 255, 0.9),
+    0 12rpx 26rpx rgba(31, 138, 185, 0.22);
+  color: #06131d;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", sans-serif;
+  font-size: 31rpx;
+  font-weight: 760;
+}
+
+.settings-title {
+  font-size: 38rpx;
+  font-weight: 700;
+}
+
+.settings-copy {
+  color: rgba(204, 220, 237, 0.46);
+  font-size: 18rpx;
+}
+
+.settings-card {
+  padding: 18rpx;
+  border-radius: 16rpx;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.075), rgba(255, 255, 255, 0.025));
+  animation: riseIn 500ms cubic-bezier(0.22, 1, 0.36, 1) 50ms both;
+}
+
+.settings-page .section-title {
+  margin-top: 32rpx;
+  animation: riseIn 480ms cubic-bezier(0.22, 1, 0.36, 1) 70ms both;
+}
+
+.stats-grid {
+  gap: 9rpx;
+  animation: riseIn 500ms cubic-bezier(0.22, 1, 0.36, 1) 90ms both;
+}
+
+.stats-grid view {
+  min-height: 108rpx;
+  padding: 17rpx;
+  border-color: rgba(255, 255, 255, 0.11);
+  border-radius: 16rpx;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.075), rgba(255, 255, 255, 0.025));
+  box-shadow: inset 0 1rpx 0 rgba(255, 255, 255, 0.11);
+}
+
+.stats-grid text:first-child {
+  font-size: 36rpx;
+  font-weight: 680;
+}
+
+.settings-row {
+  min-height: 78rpx;
+  border-bottom-color: rgba(255, 255, 255, 0.07);
+}
+
+.settings-row view text:first-child {
+  font-size: 22rpx;
+}
+
+.backup-warning {
+  border: 1rpx solid rgba(255, 195, 111, 0.09);
+  border-radius: 12rpx;
+  background: rgba(255, 190, 104, 0.055);
+}
+
+.runtime-card {
+  border-color: rgba(255, 255, 255, 0.1);
+  border-radius: 16rpx;
+  background: rgba(255, 255, 255, 0.035);
+}
+
+.runtime-card view {
+  background: transparent;
+}
+
+.privacy-note {
+  margin-bottom: 20rpx;
+  padding: 17rpx 18rpx;
+  border: 1rpx solid rgba(102, 212, 255, 0.08);
+  border-left: 2rpx solid rgba(102, 212, 255, 0.22);
+  border-radius: 0 12rpx 12rpx 0;
+  background: linear-gradient(90deg, rgba(81, 186, 229, 0.055), transparent);
+}
+
+.settings-page {
+  padding:0;
+  background:#080a0f;
+}
+
+.settings-page .sheet-surface {
+  padding:0 16px max(18px,env(safe-area-inset-bottom));
+}
+
+.settings-page .sheet-bar {
+  margin:0 -16px;
+}
+
+.settings-head {
+  margin-top:14px;
+  padding:0;
+  border:none;
+  box-shadow:none;
+  background:transparent;
+}
+
+.settings-title {
+  font-size:22px;
+}
+
+.settings-copy,.backup-warning,.privacy-note,.settings-row view text:last-child {
+  font-size:12px;
+  color:#aeb8c7;
+}
+
+.settings-row view text:first-child,.settings-page .field-label {
+  font-size:14px;
+}
+
+.settings-page .section-title text:first-child {
+  font-size:16px;
+  color:#f5f7fb;
+}
+
+.settings-page .stats-grid {
+  grid-template-columns:repeat(4,minmax(0,1fr));
+}
+
+.settings-page .stats-grid view {
+  min-height:0;
+  padding:10px 4px;
+  text-align:center;
+}

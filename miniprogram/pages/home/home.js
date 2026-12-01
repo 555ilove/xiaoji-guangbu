@@ -1,0 +1,104 @@
+const ledger = require('../../utils/ledger');
+const { recordCover } = require('../../utils/cover');
+const { chromeMetrics } = require('../../utils/chrome');
+const store = require('../../utils/store');
+const format = require('../../utils/format');
+
+function entryMeta(entry) {
+  if (entry.kind === 'ledger') return ledger.signedAmount(entry);
+  if (entry.kind === 'moment') {
+    return [format.moodLabel(entry.mood), entry.location, entry.momentType].filter(Boolean).join(' · ') || '私人手记';
+  }
+  if (entry.kind === 'movie') {
+    return [entry.format, format.normalizeStatus(entry.status), entry.episode && `第 ${entry.episode} 集`].filter(Boolean).join(' · ');
+  }
+  if (entry.gymMode === '有氧记录') {
+    return [entry.minutes && `${entry.minutes} 分钟`, entry.distance && `${entry.distance} km`, entry.avgHeartRate && `${entry.avgHeartRate} bpm`].filter(Boolean).join(' · ');
+  }
+  const summary = entry.summary || format.workoutMetrics(entry);
+  return [entry.minutes && `${entry.minutes} 分钟`, summary.volume && `${summary.volume} kg`, summary.sets && `${summary.sets} 组`].filter(Boolean).join(' · ');
+}
+
+function decorate(entry) {
+  const cover = recordCover(entry);
+  return {
+    ...entry,
+    typeLabel: format.TYPES[entry.kind],
+    stageDate: entry.date || '',
+    noteText: entry.note || entryMeta(entry),
+    cover
+  };
+}
+
+Page({
+  data: {
+    chrome: chromeMetrics(),
+    profile: { name: '旅人' },
+    modules: [],
+    feature: null,
+    watchAlert: null
+  },
+
+  onShow() {
+    this.loadPage();
+  },
+
+  loadPage() {
+    const profile = store.getProfile();
+    const entries = store.sortedEntries();
+    const journal = entries.filter(entry => entry.kind !== 'ledger');
+    const preferred = journal.find(entry => !entry.sample) || journal.find(entry => entry.id === 'walk') || journal[0];
+    const feature = preferred ? decorate(preferred) : null;
+    const totals = ledger.monthTotals(entries, format.dateString().slice(0, 7));
+    const modules = Object.entries(format.TYPES).map(([kind, label]) => {
+      const latest = entries.find(entry => entry.kind === kind);
+      return {
+        kind, label,
+        cover: recordCover(latest || { kind }),
+        caption: kind === 'ledger' ? '本月支出 ¥' + totals.expense : (latest && latest.title) || '暂无记录'
+      };
+    });
+    const thresholds = Date.now() + 7 * 24 * 60 * 60 * 1000;
+    const watchAlert = entries
+      .filter(entry => entry.kind === 'movie' && entry.reminder && entry.nextAirAt)
+      .filter(entry => ['在看', '追更中'].includes(entry.status))
+      .sort((a, b) => a.nextAirAt.localeCompare(b.nextAirAt))
+      .find(entry => {
+        const time = new Date(entry.nextAirAt.replace(/-/g, '/').replace('T', ' ')).getTime();
+        return time >= Date.now() - 12 * 60 * 60 * 1000 && time <= thresholds;
+      });
+    this.setData({
+      profile: { ...profile, avatar: String(profile.name || '旅人').slice(0, 1) },
+      modules,
+      feature,
+      watchAlert: watchAlert ? {
+        ...decorate(watchAlert),
+        nextEpisodeLabel: watchAlert.nextEpisode ? `第 ${watchAlert.nextEpisode} 集` : '下一集',
+        airText: format.airTimeText(watchAlert.nextAirAt)
+      } : null
+    });
+  },
+
+  openModule(event) {
+    const kind = event.currentTarget.dataset.kind;
+    wx.navigateTo({ url: '/pages/library/library?kind=' + kind });
+  },
+
+  openEditor(event) {
+    const type = event.currentTarget.dataset.type || 'moment';
+    wx.navigateTo({ url: `/pages/editor/editor?type=${type}` });
+  },
+
+  openDetail(event) {
+    wx.navigateTo({ url: `/pages/detail/detail?id=${event.currentTarget.dataset.id}` });
+  },
+
+  openFeature() {
+    if (!this.data.feature) return;
+    wx.navigateTo({ url: `/pages/detail/detail?id=${this.data.feature.id}` });
+  },
+
+  openSettings() {
+    wx.navigateTo({ url: '/pages/settings/settings' });
+  }
+});

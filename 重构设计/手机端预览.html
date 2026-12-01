@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>日子有迹 · 手机端预览</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      height: 100%;
+      background: #07090e;
+      color: #f4f7fc;
+      font: 14px/1.4 -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", sans-serif;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+    }
+    .shell {
+      position: relative;
+      padding: 12px;
+      border-radius: 46px;
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.24), rgba(255, 255, 255, 0.06));
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 32px 90px rgba(0, 0, 0, 0.72);
+    }
+    .screen {
+      overflow: hidden;
+      border-radius: 36px;
+      background: #080a0f;
+      position: relative;
+    }
+    iframe {
+      display: block;
+      border: 0;
+      transform-origin: top left;
+      background: #080a0f;
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <div class="screen" id="screen">
+      <iframe id="phone" src="index.html" title="日子有迹手机端"></iframe>
+    </div>
+  </div>
+  <script>
+    const W = 390, H = 844;
+    const screen = document.getElementById('screen');
+    const phone = document.getElementById('phone');
+    phone.style.width = W + 'px';
+    phone.style.height = H + 'px';
+    function fit() {
+      const k = Math.min((window.innerWidth - 48) / W, (window.innerHeight - 48) / H, 1);
+      screen.style.width = Math.round(W * k) + 'px';
+      screen.style.height = Math.round(H * k) + 'px';
+      phone.style.transform = 'scale(' + k + ')';
+    }
+    fit();
+    window.addEventListener('resize', fit);
+  </script>
+</body>
+</html>

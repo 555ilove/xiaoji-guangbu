@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 720" preserveAspectRatio="xMidYMid slice">
+<defs>
+ <linearGradient id="sky" x2=".22" y2="1"><stop stop-color="#273645"/><stop offset=".32" stop-color="#777b84"/><stop offset=".59" stop-color="#d1a698"/><stop offset=".76" stop-color="#ffd49c"/><stop offset="1" stop-color="#a7a8aa"/></linearGradient>
+ <linearGradient id="sea" x2=".1" y2="1"><stop stop-color="#d3b293"/><stop offset=".36" stop-color="#8f9692"/><stop offset="1" stop-color="#344851"/></linearGradient>
+ <radialGradient id="halo"><stop stop-color="#ffeec1"/><stop offset=".18" stop-color="#ffdba6" stop-opacity=".85"/><stop offset="1" stop-color="#f6a886" stop-opacity="0"/></radialGradient>
+ <linearGradient id="veil"><stop stop-color="#92929f" stop-opacity=".02"/><stop offset=".48" stop-color="#b59695" stop-opacity=".8"/><stop offset="1" stop-color="#f8c5a3" stop-opacity=".1"/></linearGradient>
+ <pattern id="rip" width="123" height="19" patternUnits="userSpaceOnUse"><path d="m2 6 34-1m14 7 48-1m8-9 9-.4" stroke="#e6d4b7" opacity=".39" fill="none"/></pattern>
+ <filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".54" numOctaves="3" stitchTiles="stitch"/></filter>
+ <g id="reed" fill="none" stroke="#263535" stroke-linecap="round"><path d="M0 0q6-95-14-152M0 0q-14-80-44-119M0 0q16-80 44-112" stroke-width="3"/><g fill="#37403b" stroke="none"><ellipse cx="-15" cy="-149" rx="3" ry="15" transform="rotate(-19 -15 -149)"/><ellipse cx="-43" cy="-115" rx="3" ry="14" transform="rotate(-35 -43 -115)"/><ellipse cx="42" cy="-112" rx="3" ry="14" transform="rotate(32 42 -112)"/></g></g>
+</defs>
+<rect width="1440" height="720" fill="url(#sky)"/><circle cx="1000" cy="326" r="186" fill="url(#halo)"/><circle cx="1000" cy="326" r="30" fill="#fff3cc"/>
+<g fill="url(#veil)"><path d="M0 155q175-17 342-3t304-10q212-48 431-22Q879 104 669 151t-353 17Q132 151 0 172z"/><path d="M480 207q162-39 284-33t255-16q164-27 421-21v5q-212 5-412 32t-278 15q-99-6-270 18z"/></g>
+<path d="M0 359q71-37 144-29t163 30q77 21 171-4t166-8q62 20 143 9t146-1q89 7 184-15t209-6l114 8v63H0" fill="#85848b"/><path d="M0 374q134-56 253-19t202 13q113-23 230 6t219 0q141-29 260-20t276-23v73H0" fill="#657478"/>
+<path d="M0 383q161 6 330-2t345 5q240 17 451-8t314-6v348H0" fill="url(#sea)"/><path d="M0 393h1440v327H0z" fill="url(#rip)"/>
+<g fill="none" stroke="#fff0c8" stroke-linecap="round" opacity=".72"><path d="m985 392 35-.5m-49 7 59-1m-50 8 39-.8m-61 12 79-.7m-66 10 27-.2m10 0 25-.5m-76 14 85-1m-105 20 50-.8m19 0 44-1m-96 18 85-1m-117 23 63-1m16 1 41-1m-104 22 76-1m-102 25 48-1m23 2 26-.4" stroke-width="3"/></g>
+<g fill="#55676a"><path d="m307 376 965-17v4l-965 17z"/><path d="M455 374h4v19h-4zm185-3h4v22h-4zm193-4h4v20h-4zm179-3h4v19h-4zm167-4h4v18h-4z"/></g><g transform="translate(765 363) rotate(-1)"><rect width="76" height="5" rx="2" fill="#bb8069"/><path d="M4 2h67" stroke="#f3ca9a" stroke-dasharray="4 2"/></g>
+<g fill="#3d5356"><path d="M0 442q134-28 228-7t190 8q-119 17-247 15T0 479z"/><path d="M1440 465q-125-17-211-3t-167 34q134-10 225 3t153 5z"/></g>
+<g transform="translate(1083 475)" fill="#293d40"><path d="m-26 1 62-2-9 6h-43z"/><path d="M4 0V-36h1v36z"/><path d="m2-34-16 30H2z" fill="#e9d8bd"/><path d="M7-27 23-6H7z" fill="#a6a8a0"/></g>
+<g stroke="#40494e" stroke-width="1.8" stroke-linecap="round" fill="none"><path d="M889 223q8-3 12 3 3-6 10-6m30 12q5-2 8 2 3-4 7-5m-96 14q5-2 8 2 2-4 7-4"/></g>
+<path d="M0 573q121-10 242 10t238 24q-85 6-224 13T0 654z" fill="#31464b"/><path d="M0 632q167-24 333-3t322 41q-194 7-300 19t-355 23z" fill="#25383e"/>
+<g><use href="#reed" transform="translate(1270 745) scale(1.25)"/><use href="#reed" transform="translate(1367 730) scale(1.6)"/><use href="#reed" transform="translate(1426 731) scale(1.9)"/><use href="#reed" transform="translate(1168 735) scale(.78)"/><use href="#reed" transform="translate(70 709) scale(1.1)"/><use href="#reed" transform="translate(17 682) scale(1.4)"/></g>
+<rect width="1440" height="720" filter="url(#grain)" opacity=".065" style="mix-blend-mode:multiply"/></svg>

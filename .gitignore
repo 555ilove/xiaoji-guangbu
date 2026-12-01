@@ -1,0 +1,30 @@
+# Local secrets and environment files
+.env
+.env.*
+!.env.example
+
+# Local backend state
+server/data/
+server/uploads/
+
+# WeChat DevTools machine-specific settings
+project.private.config.json
+
+# Personal screenshots and temporary files
+小程序功能演示截图/
+设计预览/
+评审/
+重构设计/_qa/
+网页版基线/参考截图/
+$null
+*.log
+*.tmp
+
+# Node.js
+node_modules/
+npm-debug.log*
+
+# Operating system files
+.DS_Store
+Thumbs.db
+desktop.ini

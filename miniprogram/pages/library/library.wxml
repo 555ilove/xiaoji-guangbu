@@ -1,0 +1,109 @@
+<import src="/templates/chrome.wxml"/>
+<view class="page library-page page-enter">
+  <template is="journal-header" data="{{chrome, profile}}"/>
+  <view class="library-head">
+    <view>
+      <text class="library-title">资料库</text>
+      <text class="library-count">{{activeFilterLabel}} · {{count}} 条记录</text>
+    </view>
+  </view>
+
+  <view class="filter-scroll glass-pill">
+    <button
+      wx:for="{{filters}}"
+      wx:key="id"
+      class="filter-chip {{activeFilter === item.id ? 'active' : ''}}"
+      data-id="{{item.id}}"
+      bindtap="chooseFilter"
+      hover-class="filter-pressed"
+    >{{item.label}}</button>
+  </view>
+
+  <view class="search-row">
+    <view class="search-shell glass-pill">
+      <view class="search-icon"></view>
+      <input
+        class="search-input"
+        value="{{query}}"
+        placeholder="搜索标题、地点、动作或备注"
+        confirm-type="search"
+        bindinput="onSearch"
+      />
+      <button wx:if="{{query}}" class="clear-search" bindtap="clearSearch">×</button>
+    </view>
+  </view>
+
+  <view wx:if="{{activeFilter === 'ledger'}}" class="ledger-summary">
+    <view class="ledger-heading">
+      <picker mode="date" fields="month" value="{{billMonth}}" bindchange="chooseMonth"><view class="month-select">{{billMonth}}　⌄</view></picker>
+      <text>月度收支 · 元</text>
+    </view>
+    <view class="month-figures">
+      <view><text>支出</text><text>{{monthTotals.expense}}</text></view>
+      <view><text>收入</text><text>{{monthTotals.income}}</text></view>
+      <view><text>结余</text><text>{{monthTotals.balance}}</text></view>
+    </view>
+  </view>
+  <view wx:else class="library-stats">
+    <text class="glass-chip">共 {{stats.total || 0}} 篇</text>
+    <text class="glass-chip">观影 {{stats.movies || 0}} 部</text>
+    <text class="glass-chip">训练 {{stats.workouts || 0}} 则</text>
+  </view>
+
+  <scroll-view wx:if="{{activeFilter === 'movie' || activeFilter === 'all'}}" class="sub-filter-scroll" scroll-x enable-flex show-scrollbar="{{false}}">
+    <text class="sub-label">{{activeFilter === 'moment' ? '此刻心情' : '观影状态'}}</text>
+    <button class="sub-chip {{subFilter === 'all' ? 'active' : ''}}" data-id="all" bindtap="chooseSubFilter">全部</button>
+    <button
+      wx:for="{{statusChoices}}"
+      wx:key="label"
+      class="sub-chip {{subFilter === item.label ? 'active' : ''}}"
+      data-id="{{item.label}}"
+      bindtap="chooseSubFilter"
+    >{{item.label}} {{item.count}}</button>
+  </scroll-view>
+
+  <scroll-view wx:if="{{activeFilter === 'moment'}}" class="sub-filter-scroll" scroll-x enable-flex show-scrollbar="{{false}}">
+    <text class="sub-label">{{activeFilter === 'moment' ? '此刻心情' : '观影状态'}}</text>
+    <button class="sub-chip {{subFilter === 'all' ? 'active' : ''}}" data-id="all" bindtap="chooseSubFilter">全部心情</button>
+    <button
+      wx:for="{{moods}}"
+      wx:key="id"
+      class="sub-chip {{subFilter === item.id ? 'active' : ''}}"
+      data-id="{{item.id}}"
+      bindtap="chooseSubFilter"
+    >{{item.label}}</button>
+  </scroll-view>
+
+  <view class="groups">
+    <view wx:for="{{groups}}" wx:key="date" class="date-group">
+      <view class="date-rail">
+        <text class="date-label">{{item.date}}</text>
+      </view>
+      <view class="date-entries">
+        <button
+          wx:for="{{item.entries}}"
+          wx:for-item="entry"
+          wx:key="id"
+          class="entry-row"
+          data-id="{{entry.id}}"
+          bindtap="openDetail"
+          hover-class="entry-pressed"
+        >
+          <view class="entry-cover {{entry.kind === 'ledger' ? 'bill-thumb' : ''}}" >
+            <image src="{{entry.cover}}" mode="{{entry.kind === 'ledger' ? 'aspectFit' : 'aspectFill'}}" ></image>
+          </view>
+          <text class="entry-time">{{entry.time}}</text>
+          <view class="entry-copy">
+            <text class="entry-type">{{entry.typeLabel}}</text>
+            <text class="entry-title">{{entry.title}}</text>
+            <text class="entry-meta">{{entry.metaText}}</text>
+          </view>
+          <text class="chevron">›</text>
+        </button>
+      </view>
+    </view>
+    <view wx:if="{{!groups.length}}" class="empty">{{activeFilter === 'ledger' && !query ? '这个月还没有账目' : '没有找到匹配的记录。'}}</view>
+  </view>
+
+  <bottom-nav active="library" kind="{{activeFilter === 'all' ? 'moment' : activeFilter}}"></bottom-nav>
+</view>

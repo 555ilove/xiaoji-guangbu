@@ -1,0 +1,16 @@
+<template name="journal-header">
+  <view class="journal-header" style="padding-top: {{chrome.top}}px; padding-right: {{chrome.right}}px;">
+    <view class="brand-row" style="min-height: {{chrome.height}}px">
+      <view class="brand"><view class="brand-mark"><view class="clock-face"></view></view><text>日子有迹</text></view>
+      <button class="profile-chip glass-pill" bindtap="openSettings" aria-label="个人空间">
+        <text class="chip-avatar">{{profile.avatar}}</text><text class="chip-name">{{profile.name}}</text>
+      </button>
+    </view>
+  </view>
+</template>
+<template name="sheet-header">
+  <view class="sheet-bar">
+    <text>{{title}}</text>
+    <button class="sheet-close" bindtap="closeSheet" aria-label="关闭">×</button>
+  </view>
+</template>

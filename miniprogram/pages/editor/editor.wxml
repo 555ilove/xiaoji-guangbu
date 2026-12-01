@@ -1,0 +1,511 @@
+<import src="/templates/chrome.wxml"/>
+<view class="editor-page page-enter">
+  <view class="sheet-surface" style="margin-top: {{chrome.bottom}}px">
+    <template is="sheet-header" data="{{title: editing ? '编辑手记' : '记一笔'}}"/>
+
+
+  <view class="editor-body">
+    <view class="type-switch glass-pill">
+      <button
+        wx:for="{{typeOptions}}"
+        wx:key="id"
+        class="type-button {{type === item.id ? 'active' : ''}}"
+        data-id="{{item.id}}"
+        bindtap="chooseType"
+      >{{item.label}}</button>
+    </view>
+
+    <view wx:if="{{type === 'ledger'}}" class="bill-form">
+      <view class="bill-direction">
+        <button class="{{bill.direction === 'expense' ? 'current' : ''}}" data-direction="expense" bindtap="chooseDirection">支出</button>
+        <button class="{{bill.direction === 'income' ? 'current' : ''}}" data-direction="income" bindtap="chooseDirection">收入</button>
+      </view>
+      <text class="field-label">金额（人民币）</text>
+      <view class="bill-amount"><text>¥</text><input type="digit" maxlength="12" placeholder="0.00" value="{{bill.amount}}" data-field="bill.amount" bindinput="onCommonInput" /></view>
+      <text class="field-label">分类</text>
+      <view class="bill-categories">
+        <button wx:for="{{billCategories}}" wx:key="*this" class="{{item === bill.category ? 'current' : ''}}" data-category="{{item}}" bindtap="chooseBillCategory">{{item}}</button>
+      </view>
+    </view>
+    <view wx:else class="field">
+      <text class="field-label">{{type === 'movie' ? '片名' : type === 'gym' ? '训练名称（可选）' : '为这一刻起个标题'}}</text>
+      <input
+        class="input title-input"
+        value="{{title}}"
+        maxlength="80"
+        placeholder="{{type === 'movie' ? '搜索作品，或直接填写片名' : type === 'gym' ? '例如：下肢力量' : '例如：街角新开了一家花店'}}"
+        data-field="title"
+        bindinput="onCommonInput"
+      />
+    </view>
+
+    <view class="date-grid">
+      <view class="field">
+        <text class="field-label">日期</text>
+        <picker mode="date" value="{{date}}" bindchange="onDateChange">
+          <view class="picker">{{date}}</view>
+        </picker>
+      </view>
+      <view class="field">
+        <text class="field-label">时间</text>
+        <picker mode="time" value="{{time}}" bindchange="onTimeChange">
+          <view class="picker">{{time}}</view>
+        </picker>
+      </view>
+    </view>
+
+    <block wx:if="{{type === 'moment'}}">
+      <button class="media-add" bindtap="chooseMomentMedia">
+        <view class="media-plus">＋</view>
+        <view class="media-add-copy">
+          <text>加入照片或视频</text>
+          <text>最多 9 份，保存在当前设备</text>
+        </view>
+        <text class="media-count">{{moment.attachments.length}} / 9</text>
+      </button>
+
+      <view wx:if="{{moment.attachments.length}}" class="media-grid">
+        <view wx:for="{{moment.attachments}}" wx:key="_key" class="media-item">
+          <video
+            wx:if="{{item.type === 'video'}}"
+            class="media-content"
+            src="{{item.filePath || item.mediaUrl}}"
+            controls="{{false}}"
+            show-center-play-btn="{{true}}"
+          ></video>
+          <image
+            wx:else
+            class="media-content"
+            src="{{item.filePath || item.mediaUrl}}"
+            mode="aspectFill"
+            data-path="{{item.filePath || item.mediaUrl}}"
+            bindtap="previewMomentImage"
+          ></image>
+          <button class="media-remove" data-index="{{index}}" catchtap="removeMomentAttachment">×</button>
+        </view>
+      </view>
+
+      <view class="choice-section">
+        <text class="field-label">此刻像什么</text>
+        <view class="mood-grid">
+          <button
+            wx:for="{{moment.moods}}"
+            wx:key="id"
+            class="mood-button {{moment.mood === item.id ? 'active' : ''}}"
+            data-id="{{item.id}}"
+            bindtap="chooseMood"
+          >
+            <view class="mood-dot" style="background: {{item.color}}"></view>
+            <text>{{item.label}}</text>
+          </button>
+        </view>
+      </view>
+
+      <view class="choice-section">
+        <text class="field-label">归入哪种回忆</text>
+        <view class="chip-wrap">
+          <button
+            wx:for="{{moment.momentTypes}}"
+            wx:key="*this"
+            class="plain-chip {{moment.momentType === item ? 'active' : ''}}"
+            data-value="{{item}}"
+            bindtap="chooseMomentType"
+          >{{item}}</button>
+        </view>
+      </view>
+
+      <view class="date-grid">
+        <view class="field">
+          <text class="field-label">地点</text>
+          <input class="input" value="{{moment.location}}" data-field="location" bindinput="onMomentField" placeholder="江边、家中" />
+        </view>
+        <view class="field">
+          <text class="field-label">和谁一起</text>
+          <input class="input" value="{{moment.people}}" data-field="people" bindinput="onMomentField" placeholder="可选" />
+        </view>
+      </view>
+      <view class="field">
+        <text class="field-label">标签</text>
+        <input class="input" value="{{moment.tags}}" data-field="tags" bindinput="onMomentField" placeholder="晚风 秋天 散步" />
+      </view>
+
+      <view class="moment-context-row">
+        <button class="context-pill {{moment.weather ? 'active' : ''}}" bindtap="toggleWeather">
+          <text>天气</text>
+          <text>{{moment.weather || '记录此刻天气'}}</text>
+        </button>
+        <button class="favorite-button {{moment.favorite ? 'active' : ''}}" bindtap="toggleFavorite">
+          <text>{{moment.favorite ? '★' : '☆'}}</text>
+          <text>珍藏此刻</text>
+        </button>
+      </view>
+    </block>
+
+    <block wx:elif="{{type === 'movie'}}">
+      <view class="movie-search-shell">
+        <view class="search-icon"></view>
+        <input
+          class="movie-search"
+          value="{{movie.query}}"
+          placeholder="搜索电影、剧集或番剧"
+          bindinput="onMovieSearch"
+          confirm-type="search"
+        />
+        <text class="catalog-source">{{movie.catalogSource}}</text>
+      </view>
+      <view wx:if="{{movie.searching}}" class="searching">正在查找作品资料</view>
+      <view wx:if="{{movie.results.length}}" class="search-results">
+        <button
+          wx:for="{{movie.results}}"
+          wx:key="catalogId"
+          class="search-result"
+          data-id="{{item.catalogId}}"
+          bindtap="selectMovie"
+        >
+          <view class="result-poster" style="{{item.posterStyle}}">
+            <image wx:if="{{item.coverUrl}}" src="{{item.coverUrl}}" mode="aspectFill"></image>
+            <text wx:else>{{item.posterMark}}</text>
+          </view>
+          <view class="result-copy">
+            <text>{{item.title}}</text>
+            <text>{{item.originalTitle}}</text>
+            <text>{{item.year}} · {{item.region}} · {{item.format}}</text>
+          </view>
+          <text class="result-add">＋</text>
+        </button>
+      </view>
+
+      <view wx:if="{{movie.selected}}" class="selected-work">
+        <view class="selected-main">
+          <view class="selected-poster" style="{{movie.posterStyle}}">
+            <image wx:if="{{movie.selected.coverUrl}}" src="{{movie.selected.coverUrl}}" mode="aspectFill"></image>
+            <text wx:else>{{movie.selected.posterMark}}</text>
+          </view>
+          <view class="selected-copy">
+            <text class="selected-kicker">{{movie.selected.providerLabel}} · {{movie.selected.format}}</text>
+            <text class="selected-title">{{movie.selected.title}}</text>
+            <text class="selected-original">{{movie.selected.originalTitle}}</text>
+            <text class="selected-facts">{{movie.selected.year}} · {{movie.selected.region}} · {{movie.selected.runtime}}</text>
+            <view class="selected-actions">
+              <text class="matched">已匹配</text>
+              <button bindtap="clearMovie">更换作品</button>
+            </view>
+          </view>
+        </view>
+        <button class="detail-toggle" bindtap="toggleMovieDetails">
+          <text>{{movie.showDetails ? '收起作品资料' : '查看自动获取的作品资料'}}</text>
+          <text>{{movie.showDetails ? '⌃' : '⌄'}}</text>
+        </button>
+        <view wx:if="{{movie.showDetails}}" class="catalog-detail">
+          <view class="tag-wrap">
+            <text wx:for="{{movie.selected.genres}}" wx:key="*this">{{item}}</text>
+          </view>
+          <text class="overview">{{movie.selected.overview}}</text>
+          <text class="cast">主要演职员 · {{movie.selected.castText}}</text>
+        </view>
+      </view>
+      <view wx:else class="catalog-empty">
+        <text class="catalog-empty-mark">◎</text>
+        <view>
+          <text>输入作品名称，自动填入资料</text>
+          <text>也可以直接手填片名；网络接口接入后会自动获取真实封面。</text>
+        </view>
+      </view>
+
+      <view class="choice-section">
+        <text class="field-label">作品类型</text>
+        <view class="chip-wrap">
+          <button
+            wx:for="{{movie.formats}}"
+            wx:key="*this"
+            class="plain-chip {{movie.format === item ? 'active' : ''}}"
+            data-value="{{item}}"
+            bindtap="chooseMovieFormat"
+          >{{item}}</button>
+        </view>
+      </view>
+
+      <view class="choice-section">
+        <text class="field-label">观看状态</text>
+        <view class="chip-wrap">
+          <button
+            wx:for="{{movie.statuses}}"
+            wx:key="*this"
+            class="plain-chip {{movie.status === item ? 'active' : ''}}"
+            data-status="{{item}}"
+            bindtap="chooseMovieStatus"
+          >{{item}}</button>
+        </view>
+      </view>
+
+      <view wx:if="{{movie.canFollow}}" class="follow-panel">
+        <view class="follow-head">
+          <text>追更进度</text>
+          <text>{{movie.nextAirDate || '更新时间待同步'}}</text>
+        </view>
+        <view class="follow-grid">
+          <view class="field">
+            <text class="field-label">看到第几集</text>
+            <input class="input" type="number" value="{{movie.episode}}" data-field="episode" bindinput="onMovieField" />
+          </view>
+          <view class="field">
+            <text class="field-label">总集数</text>
+            <input class="input" type="number" value="{{movie.totalEpisodes}}" data-field="totalEpisodes" bindinput="onMovieField" />
+          </view>
+        </view>
+        <view class="follow-grid">
+          <view class="field">
+            <text class="field-label">下一集编号</text>
+            <input class="input" type="number" value="{{movie.nextEpisode}}" data-field="nextEpisode" bindinput="onMovieField" />
+          </view>
+          <view class="field">
+            <text class="field-label">更新日期</text>
+            <picker mode="date" value="{{movie.nextAirDate}}" bindchange="onNextAirDate">
+              <view class="picker">{{movie.nextAirDate || '选择日期'}}</view>
+            </picker>
+          </view>
+        </view>
+        <view class="field">
+          <text class="field-label">更新时间</text>
+          <picker mode="time" value="{{movie.nextAirTime}}" bindchange="onNextAirTime">
+            <view class="picker">{{movie.nextAirTime}}</view>
+          </picker>
+        </view>
+        <button class="reminder-toggle {{movie.reminder ? 'active' : ''}}" bindtap="toggleReminder">
+          <view class="switch"><view></view></view>
+          <text>更新时提醒我</text>
+        </button>
+      </view>
+
+      <view class="field">
+        <text class="field-label">我的评分</text>
+        <view class="stars">
+          <button
+            wx:for="{{movie.starOptions}}"
+            wx:key="*this"
+            class="{{movie.stars >= item ? 'on' : ''}}"
+            data-value="{{item}}"
+            bindtap="chooseStars"
+          >★</button>
+        </view>
+      </view>
+    </block>
+
+    <block wx:elif="{{type === 'gym'}}">
+      <view class="mode-row">
+        <button
+          wx:for="{{gym.modes}}"
+          wx:key="*this"
+          class="mode-chip {{gym.mode === item ? 'active' : ''}}"
+          data-value="{{item}}"
+          bindtap="chooseGymMode"
+        >{{item}}</button>
+      </view>
+
+      <view wx:if="{{gym.mode === '逐组记录'}}" class="metrics">
+        <view><text>{{gym.metrics.volume}}</text><text>容量 kg</text></view>
+        <view><text>{{gym.metrics.sets}}</text><text>完成组数</text></view>
+        <view><text>{{gym.metrics.reps}}</text><text>总次数</text></view>
+      </view>
+
+      <view wx:if="{{gym.mode === '逐组记录'}}">
+        <view class="choice-section">
+          <text class="field-label">今天练哪里</text>
+          <view class="chip-wrap">
+            <button
+              wx:for="{{gym.presetOptions}}"
+              wx:key="id"
+              class="plain-chip {{gym.preset === item.id ? 'active' : ''}}"
+              data-id="{{item.id}}"
+              bindtap="applyPreset"
+            >{{item.label}}</button>
+          </view>
+        </view>
+
+        <view class="exercise-list">
+          <view
+            wx:for="{{gym.exercises}}"
+            wx:key="_key"
+            wx:for-item="exercise"
+            wx:for-index="exerciseIndex"
+            class="exercise-card"
+          >
+            <view class="exercise-head">
+              <text class="exercise-index">动作 {{exerciseIndex + 1}}</text>
+              <button wx:if="{{gym.exercises.length > 1}}" data-index="{{exerciseIndex}}" bindtap="removeExercise">移除</button>
+            </view>
+            <view class="exercise-name-row">
+              <input
+                class="exercise-name"
+                value="{{exercise.name}}"
+                placeholder="动作名称"
+                data-index="{{exerciseIndex}}"
+                data-field="name"
+                bindinput="onExerciseField"
+              />
+              <button class="load-button" data-index="{{exerciseIndex}}" bindtap="cycleExerciseLoad">{{exercise.load}}</button>
+            </view>
+            <view class="exercise-config">
+              <view class="mini-field">
+                <text>组间休息</text>
+                <input type="number" value="{{exercise.rest}}" data-index="{{exerciseIndex}}" data-field="rest" bindinput="onExerciseField" />
+                <text>秒</text>
+              </view>
+              <view class="mini-field wide">
+                <text>备注</text>
+                <input value="{{exercise.note}}" data-index="{{exerciseIndex}}" data-field="note" bindinput="onExerciseField" placeholder="节奏或体感" />
+              </view>
+            </view>
+            <text wx:if="{{exercise.previous}}" class="previous">{{exercise.previous}}</text>
+
+            <view class="set-head">
+              <text>组</text>
+              <text>类型</text>
+              <text>重量 kg</text>
+              <text>次数</text>
+              <text>RPE</text>
+              <text></text>
+            </view>
+            <view
+              wx:for="{{exercise.sets}}"
+              wx:key="_key"
+              wx:for-item="set"
+              wx:for-index="setIndex"
+              class="set-row"
+            >
+              <text>{{setIndex + 1}}</text>
+              <button
+                class="set-type {{set.type === '热身' ? 'warm' : set.type === '力竭' || set.type === '递减' ? 'hard' : ''}}"
+                data-exercise-index="{{exerciseIndex}}"
+                data-set-index="{{setIndex}}"
+                bindtap="cycleSetType"
+              >{{set.type}}</button>
+              <input
+                class="set-input"
+                type="digit"
+                value="{{set.kg}}"
+                disabled="{{exercise.load === '自重'}}"
+                data-exercise-index="{{exerciseIndex}}"
+                data-set-index="{{setIndex}}"
+                data-field="kg"
+                bindinput="onSetField"
+              />
+              <input
+                class="set-input"
+                type="number"
+                value="{{set.reps}}"
+                data-exercise-index="{{exerciseIndex}}"
+                data-set-index="{{setIndex}}"
+                data-field="reps"
+                bindinput="onSetField"
+              />
+              <input
+                class="set-input"
+                type="digit"
+                value="{{set.rpe}}"
+                data-exercise-index="{{exerciseIndex}}"
+                data-set-index="{{setIndex}}"
+                data-field="rpe"
+                bindinput="onSetField"
+              />
+              <button
+                class="set-remove"
+                data-exercise-index="{{exerciseIndex}}"
+                data-set-index="{{setIndex}}"
+                bindtap="removeSet"
+              >×</button>
+            </view>
+            <button class="add-set" data-index="{{exerciseIndex}}" bindtap="addSet">＋ 再记一组</button>
+          </view>
+        </view>
+        <button class="secondary add-exercise" bindtap="addExercise">＋ 添加动作</button>
+      </view>
+
+      <view wx:if="{{gym.mode === '有氧记录'}}">
+        <view class="date-grid">
+          <view class="field">
+            <text class="field-label">距离（公里）</text>
+            <input class="input" type="digit" value="{{gym.distance}}" data-field="distance" bindinput="onGymField" />
+          </view>
+          <view class="field">
+            <text class="field-label">平均心率</text>
+            <input class="input" type="number" value="{{gym.avgHeartRate}}" data-field="avgHeartRate" bindinput="onGymField" />
+          </view>
+        </view>
+        <view class="date-grid">
+          <view class="field">
+            <text class="field-label">消耗（千卡）</text>
+            <input class="input" type="number" value="{{gym.calories}}" data-field="calories" bindinput="onGymField" />
+          </view>
+          <view class="field">
+            <text class="field-label">有氧类型</text>
+            <button class="picker text-left" bindtap="cycleCardioType">{{gym.cardioType}}</button>
+          </view>
+        </view>
+      </view>
+
+      <view class="date-grid">
+        <view class="field">
+          <text class="field-label">时长（分钟）</text>
+          <input class="input" type="number" value="{{gym.minutes}}" data-field="minutes" bindinput="onGymField" />
+        </view>
+        <view class="field">
+          <text class="field-label">整场体感</text>
+          <view class="chip-wrap intensity-chips">
+            <button
+              wx:for="{{gym.intensities}}"
+              wx:key="*this"
+              class="tiny-chip {{gym.intensity === item ? 'active' : ''}}"
+              data-value="{{item}}"
+              bindtap="chooseIntensity"
+            >{{item}}</button>
+          </view>
+        </view>
+      </view>
+
+      <view class="training-more">
+        <text class="training-more-title">更多训练状态</text>
+        <view class="date-grid">
+          <view class="field">
+            <text class="field-label">训练 RPE</text>
+            <input class="input" type="digit" value="{{gym.sessionRpe}}" data-field="sessionRpe" bindinput="onGymField" placeholder="1–10" />
+          </view>
+          <view class="field">
+            <text class="field-label">体重 kg</text>
+            <input class="input" type="digit" value="{{gym.bodyWeight}}" data-field="bodyWeight" bindinput="onGymField" />
+          </view>
+        </view>
+        <view class="date-grid">
+          <view class="field">
+            <text class="field-label">昨晚睡眠</text>
+            <input class="input" type="digit" value="{{gym.sleepHours}}" data-field="sleepHours" bindinput="onGymField" placeholder="小时" />
+          </view>
+          <view class="field">
+            <text class="field-label">训练地点</text>
+            <input class="input" value="{{gym.trainingPlace}}" data-field="trainingPlace" bindinput="onGymField" placeholder="家中或健身房" />
+          </view>
+        </view>
+      </view>
+    </block>
+
+    <view class="field note-field">
+      <text class="field-label">{{type === 'ledger' ? '备注（可选）' : '留一句话（可选）'}}</text>
+      <textarea
+        class="textarea"
+        value="{{note}}"
+        maxlength="1200"
+        placeholder="{{type === 'ledger' ? '例如：午餐、地铁或工资到账' : '以后翻到这一天，你想记起什么？'}}" 
+        data-field="note"
+        bindinput="onCommonInput"
+      ></textarea>
+    </view>
+  </view>
+
+  <view class="save-bar">
+    <text>{{type === 'movie' ? '作品资料只保存必要快照' : '内容保存在当前微信设备'}}</text>
+    <button class="primary save-button" loading="{{saving}}" disabled="{{saving}}" bindtap="save">
+      {{editing ? '保存修改' : type === 'ledger' ? '保存账目' : '放进手记'}}
+    </button>
+  </view>
+  </view>
+</view>

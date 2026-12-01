@@ -1,0 +1,35 @@
+const catalog = require('../data/catalog');
+const backend = require('./backend');
+
+function demoSearch(query) {
+  const needle = String(query || '').trim().toLowerCase();
+  if (!needle) return [];
+  return catalog
+    .filter(item => {
+      const haystack = [
+        item.title,
+        item.originalTitle,
+        item.format,
+        item.year,
+        ...(item.aliases || [])
+      ].join(' ').toLowerCase();
+      return haystack.includes(needle);
+    })
+    .slice(0, 6);
+}
+
+function search(query) {
+  if (!backend.enabled()) return Promise.resolve(demoSearch(query));
+  return backend.searchCatalog(query)
+    .then(result => {
+      const items = result && (result.items || result);
+      return Array.isArray(items) ? items : demoSearch(query);
+    })
+    .catch(() => demoSearch(query));
+}
+
+function find(id) {
+  return catalog.find(item => item.catalogId === id) || null;
+}
+
+module.exports = { search, find, all: catalog };
