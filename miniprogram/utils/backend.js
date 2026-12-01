@@ -149,7 +149,7 @@ function requestOnce(pathname, options = {}, token = '') {
 async function login(force = false) {
   if (!enabled()) throw new Error('尚未配置云端服务');
   const existing = session();
-  if (cloudEnabled() && !force && existing?.mode === 'cloud' && existing.user) {
+  if (cloudEnabled() && !force && existing?.mode === 'cloud' && existing.user && existing.permissions) {
     return existing;
   }
   if (!cloudEnabled() && !force && existing?.token) return existing;
@@ -165,6 +165,7 @@ async function login(force = false) {
       const value = {
         mode: 'cloud',
         user: result.user,
+        permissions: result.permissions || {},
         savedAt: new Date().toISOString()
       };
       saveSession(value);
@@ -317,6 +318,20 @@ async function upload(filePath, retried = false) {
 
 function me() {
   return cloudEnabled() ? cloudCall('me') : request('/api/me');
+}
+
+function ledgerAccess() {
+  if (!cloudEnabled()) return Promise.resolve({ ledgerAdmin: true });
+  const saved = session();
+  if (saved && saved.permissions && typeof saved.permissions.ledgerAdmin === 'boolean') {
+    return Promise.resolve({ ledgerAdmin: saved.permissions.ledgerAdmin });
+  }
+  return cloudCall('permissions').then(result => {
+    const permissions = { ledgerAdmin: Boolean(result.ledgerAdmin) };
+    const saved = session();
+    if (saved) saveSession({ ...saved, permissions });
+    return permissions;
+  });
 }
 
 function updateMe(patch) {
@@ -479,6 +494,7 @@ module.exports = {
   login,
   session,
   clearSession,
+  ledgerAccess,
   me,
   updateMe,
   entries,

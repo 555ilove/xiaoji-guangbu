@@ -12,6 +12,7 @@ const SUBSCRIPTIONS = 'rizhi_subscriptions';
 const ALLOWED_KINDS = new Set(['moment', 'movie', 'gym', 'ledger']);
 const ALLOWED_THEMES = new Set(['cyan', 'amber', 'emerald', 'rose']);
 const ALLOWED_BGS = new Set(['river', 'cinema', 'anime', 'run']);
+const CONFIG = 'rizhi_config';
 const ALLOWED_PLANETS = new Set([
   'mercury', 'venus', 'earth', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune'
 ]);
@@ -54,6 +55,19 @@ async function getDocument(collectionName, id) {
   } catch (error) {
     return null;
   }
+}
+
+async function ledgerAdmin(openid) {
+  const envAdmins = String(process.env.LEDGER_ADMIN_OPENIDS || '')
+    .split(',')
+    .map(value => value.trim())
+    .filter(Boolean);
+  const config = await getDocument(CONFIG, 'admin');
+  const configured = Array.isArray(config && config.adminOpenids)
+    ? config.adminOpenids.map(value => String(value).trim()).filter(Boolean)
+    : [];
+  const admins = [...new Set([...envAdmins, ...configured])];
+  return Boolean(openid && admins.includes(openid));
 }
 
 function publicUser(row) {
@@ -216,11 +230,13 @@ function ledgerTotals(entries) {
   };
 }
 
-async function listEntries(openid, options = {}) {
+async function listEntries(openid, options = {}, canViewLedger = true) {
   const entries = (await getAll(ENTRIES, { openid, deletedAt: '' }, [
     { field: 'date', direction: 'desc' },
     { field: 'time', direction: 'desc' }
-  ])).map(publicEntry);
+  ]))
+    .filter(entry => canViewLedger || entry.kind !== 'ledger')
+    .map(publicEntry);
   const query = String(options.q || '').trim().toLowerCase();
   const month = /^\d{4}-\d{2}$/.test(options.month || '') ? options.month : '';
   return entries.filter(entry => {
@@ -240,8 +256,8 @@ async function listEntries(openid, options = {}) {
   });
 }
 
-async function getUserStats(openid, month = '') {
-  const entries = await listEntries(openid);
+async function getUserStats(openid, month = '', canViewLedger = true) {
+  const entries = await listEntries(openid, {}, canViewLedger);
   const targetMonth = /^\d{4}-\d{2}$/.test(month) ? month : todayStr().slice(0, 7);
   const sampleCount = entries.filter(entry => entry.sample).length;
   const media = await getAll(MEDIA, { openid });
@@ -324,10 +340,15 @@ async function incrementEpisode(openid, id) {
   });
 }
 
-async function clearEntries(openid) {
+async function clearEntries(openid, includeLedger = true) {
   const entries = await getAll(ENTRIES, { openid });
   const media = await getAll(MEDIA, { openid });
-  if (entries.length) await db.collection(ENTRIES).where({ openid }).remove();
+  if (entries.length) {
+    const query = includeLedger
+      ? { openid }
+      : { openid, kind: command.neq('ledger') };
+    await db.collection(ENTRIES).where(query).remove();
+  }
   if (media.length) {
     for (let index = 0; index < media.length; index += 50) {
       await cloud.deleteFile({ fileList: media.slice(index, index + 50).map(item => item.fileId) });
@@ -337,9 +358,9 @@ async function clearEntries(openid) {
   return { entries: entries.length, media: media.length };
 }
 
-async function exportBackup(openid) {
+async function exportBackup(openid, canViewLedger = true) {
   const user = await ensureUser(openid);
-  const entries = await listEntries(openid);
+  const entries = await listEntries(openid, {}, canViewLedger);
   return {
     app: '日子有迹',
     version: 3,
@@ -355,12 +376,13 @@ async function exportBackup(openid) {
   };
 }
 
-async function importBackup(openid, backup, mode) {
+async function importBackup(openid, backup, mode, canImportLedger = true) {
   if (!backup || !Array.isArray(backup.entries)) throw new Error('备份格式错误');
-  if (mode === 'replace') await clearEntries(openid);
+  if (mode === 'replace') await clearEntries(openid, canImportLedger);
   let added = 0;
   for (const item of backup.entries) {
     if (!item || !ALLOWED_KINDS.has(item.kind)) continue;
+    if (!canImportLedger && item.kind === 'ledger') continue;
     await createEntry(openid, {
       ...item,
       clientId: item.clientRef || item.id || createId('import')
@@ -432,33 +454,54 @@ async function deleteMedia(openid, fileId) {
   return true;
 }
 
-async function dispatch(action, openid, payload) {
+async function dispatch(action, openid, payload, permissions) {
+  const canManageLedger = Boolean(permissions && permissions.ledgerAdmin);
   if (action === 'login' || action === 'me') {
     const user = action === 'login'
       ? await ensureUser(openid, payload)
       : await ensureUser(openid);
-    return { user, stats: await getUserStats(openid) };
+    return {
+      user,
+      stats: await getUserStats(openid, '', canManageLedger),
+      permissions
+    };
   }
   if (action === 'updateMe') {
-    return { user: await updateUser(openid, payload), stats: await getUserStats(openid) };
+    return {
+      user: await updateUser(openid, payload),
+      stats: await getUserStats(openid, '', canManageLedger),
+      permissions
+    };
   }
   if (action === 'entries.list') {
-    return { entries: await listEntries(openid, payload), stats: await getUserStats(openid, payload.month) };
+    return {
+      entries: await listEntries(openid, payload, canManageLedger),
+      stats: await getUserStats(openid, payload.month, canManageLedger),
+      permissions
+    };
   }
   if (action === 'entries.get') {
     const entry = await getOwnedEntry(openid, payload.id);
-    if (!entry) throw new Error('手记不存在');
+    if (!entry || (entry.kind === 'ledger' && !canManageLedger)) throw new Error('手记不存在');
     return { entry: publicEntry(entry) };
   }
-  if (action === 'entries.create') return { entry: await createEntry(openid, payload) };
+  if (action === 'entries.create') {
+    if (payload.kind === 'ledger' && !canManageLedger) throw new Error('无权访问账本');
+    return { entry: await createEntry(openid, payload) };
+  }
   if (action === 'entries.update') {
+    const current = await getOwnedEntry(openid, payload.id);
+    if (!current || (current.kind === 'ledger' && !canManageLedger)) throw new Error('手记不存在');
+    if (payload.entry && payload.entry.kind === 'ledger' && !canManageLedger) {
+      throw new Error('无权访问账本');
+    }
     const entry = await updateEntry(openid, payload.id, payload.entry || {});
     if (!entry) throw new Error('手记不存在');
     return { entry };
   }
   if (action === 'entries.delete') {
     const entry = await getOwnedEntry(openid, payload.id);
-    if (!entry) throw new Error('手记不存在');
+    if (!entry || (entry.kind === 'ledger' && !canManageLedger)) throw new Error('手记不存在');
     await db.collection(ENTRIES).doc(payload.id).update({
       data: { deletedAt: nowIso(), updatedAt: nowIso() }
     });
@@ -466,7 +509,12 @@ async function dispatch(action, openid, payload) {
   }
   if (action === 'entries.restore') {
     const entry = await getDocument(ENTRIES, payload.id);
-    if (!entry || entry.openid !== openid || !entry.deletedAt) throw new Error('记录无法恢复');
+    if (
+      !entry
+      || entry.openid !== openid
+      || !entry.deletedAt
+      || (entry.kind === 'ledger' && !canManageLedger)
+    ) throw new Error('记录无法恢复');
     await db.collection(ENTRIES).doc(payload.id).update({
       data: { deletedAt: '', updatedAt: nowIso() }
     });
@@ -474,25 +522,40 @@ async function dispatch(action, openid, payload) {
   }
   if (action === 'entries.deleted') {
     const rows = await getAll(ENTRIES, { openid }, [{ field: 'updatedAt', direction: 'desc' }]);
-    return { entries: rows.filter(item => item.deletedAt).map(publicEntry) };
+    return {
+      entries: rows
+        .filter(item => item.deletedAt && (canManageLedger || item.kind !== 'ledger'))
+        .map(publicEntry)
+    };
   }
   if (action === 'entries.clear') {
-    return { removed: await clearEntries(openid), stats: await getUserStats(openid) };
+    return {
+      removed: await clearEntries(openid, canManageLedger),
+      stats: await getUserStats(openid, '', canManageLedger)
+    };
   }
   if (action === 'entries.incrementEpisode') {
     const entry = await incrementEpisode(openid, payload.id);
     if (!entry) throw new Error('未找到对应的观影手记');
     return { entry };
   }
-  if (action === 'stats') return { stats: await getUserStats(openid, payload.month) };
+  if (action === 'stats') {
+    return { stats: await getUserStats(openid, payload.month, canManageLedger) };
+  }
   if (action === 'media.register') return { media: await registerMedia(openid, payload) };
   if (action === 'media.delete') return { deleted: await deleteMedia(openid, payload.fileId) };
-  if (action === 'backup.export') return exportBackup(openid);
+  if (action === 'backup.export') return exportBackup(openid, canManageLedger);
   if (action === 'backup.import') {
-    return importBackup(openid, payload.backup || payload, payload.mode || 'merge');
+    return importBackup(
+      openid,
+      payload.backup || payload,
+      payload.mode || 'merge',
+      canManageLedger
+    );
   }
+  if (action === 'permissions') return permissions;
   if (action === 'reminders.upcoming') {
-    const entries = await listEntries(openid);
+    const entries = await listEntries(openid, {}, canManageLedger);
     const days = Math.min(60, Math.max(1, Number(payload.days) || 14));
     const now = Date.now();
     const end = now + days * 24 * 60 * 60 * 1000;
@@ -537,12 +600,17 @@ exports.main = async event => {
   const action = String(event.action || 'login');
   const payload = event.payload && typeof event.payload === 'object' ? event.payload : {};
   try {
-    const data = await dispatch(action, openid, payload);
-    return { ok: true, data };
+    const permissions = { ledgerAdmin: await ledgerAdmin(openid) };
+    const data = await dispatch(action, openid, payload, permissions);
+    return { ok: true, data, permissions };
   } catch (error) {
     return {
       ok: false,
       error: error.message || '云函数处理失败'
     };
   }
+};
+
+exports.__test = {
+  ledgerAdmin
 };

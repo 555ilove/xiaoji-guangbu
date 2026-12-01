@@ -14,17 +14,37 @@ Page({
     stats: {},
     cloudEnabled: Boolean(config.cloudEnv),
     apiEnabled: backend.enabled(),
+    ledgerVisible: !backend.enabled(),
     syncing: false,
     syncedAt: '',
-    syncCopy: '手记和偏好可同步，账本始终只保存在本机'
+    syncCopy: '手记、偏好和账本可同步，账本仅管理员可查看'
   },
 
   onShow() {
+    this.refreshStats();
+    if (backend.enabled()) this.refreshLedgerAccess();
+  },
+
+  refreshStats() {
     const profile = store.getProfile();
+    const stats = store.stats();
+    if (!this.data.ledgerVisible) stats.bills = 0;
     this.setData({
       profile: { ...profile, avatar: String(profile.name || '旅').slice(0, 1) },
-      stats: store.stats()
+      stats
     });
+  },
+
+  async refreshLedgerAccess() {
+    try {
+      const permission = await backend.ledgerAccess();
+      const ledgerVisible = Boolean(permission.ledgerAdmin);
+      if (this.data.ledgerVisible !== ledgerVisible) {
+        this.setData({ ledgerVisible }, () => this.refreshStats());
+      }
+    } catch (error) {
+      console.warn('ledger access check failed', error.message || error);
+    }
   },
 
   onNameInput(event) {

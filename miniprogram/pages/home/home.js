@@ -37,29 +37,36 @@ Page({
     profile: { name: '旅人' },
     modules: [],
     feature: null,
-    watchAlerts: []
+    watchAlerts: [],
+    ledgerVisible: !backend.enabled()
   },
 
   onShow() {
     this.loadPage();
     this.refreshFollowSchedules();
+    this.refreshLedgerAccess();
   },
 
   loadPage() {
     const profile = store.getProfile();
-    const entries = store.sortedEntries();
+    const allEntries = store.sortedEntries();
+    const entries = this.data.ledgerVisible
+      ? allEntries
+      : allEntries.filter(entry => entry.kind !== 'ledger');
     const journal = entries.filter(entry => entry.kind !== 'ledger');
     const preferred = journal.find(entry => !entry.sample) || journal.find(entry => entry.id === 'walk') || journal[0];
     const feature = preferred ? decorate(preferred) : null;
     const totals = ledger.monthTotals(entries, format.dateString().slice(0, 7));
-    const modules = Object.entries(format.TYPES).map(([kind, label]) => {
+    const modules = Object.entries(format.TYPES)
+      .filter(([kind]) => kind !== 'ledger' || this.data.ledgerVisible)
+      .map(([kind, label]) => {
       const latest = entries.find(entry => entry.kind === kind);
       return {
         kind, label,
         cover: recordCover(latest || { kind }),
         caption: kind === 'ledger' ? '本月支出 ¥' + totals.expense : (latest && latest.title) || '暂无记录'
       };
-    });
+      });
     const thresholds = Date.now() + 7 * 24 * 60 * 60 * 1000;
     const seenFollows = new Set();
     const watchAlerts = entries
@@ -91,6 +98,18 @@ Page({
       feature,
       watchAlerts
     });
+  },
+
+  async refreshLedgerAccess() {
+    if (!backend.enabled()) return;
+    try {
+      const permission = await backend.ledgerAccess();
+      if (this.data.ledgerVisible !== Boolean(permission.ledgerAdmin)) {
+        this.setData({ ledgerVisible: Boolean(permission.ledgerAdmin) }, () => this.loadPage());
+      }
+    } catch (error) {
+      console.warn('ledger access check failed', error.message || error);
+    }
   },
 
   async refreshFollowSchedules() {

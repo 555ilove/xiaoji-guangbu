@@ -63,6 +63,7 @@ store.replaceAll([
   }
 ]);
 store.removeEntry('local_only_bill');
-assert.equal(store.getSyncQueue().deletes.length, 0);
+assert.equal(store.getSyncQueue().deletes.length, 1);
+assert.equal(store.getSyncQueue().deletes[0].kind, 'ledger');
 
 console.log('LEDGER LOCAL SUMMARY PASS');

@@ -45,7 +45,7 @@ function upsertEntry(entry) {
 function removeEntry(id) {
   const entries = getEntries();
   const entry = entries.find(item => item.id === id);
-  if (entry && !entry.sample && entry.kind !== 'ledger') {
+  if (entry && !entry.sample) {
     const queue = getSyncQueue();
     if (!queue.deletes.some(item => item.id === id)) {
       queue.deletes.push({

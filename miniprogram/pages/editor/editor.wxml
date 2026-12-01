@@ -37,7 +37,7 @@
         <button wx:for="{{billCategories}}" wx:key="*this" class="{{item === bill.category ? 'current' : ''}}" data-category="{{item}}" bindtap="chooseBillCategory">{{item}}</button>
         <button class="custom-category" bindtap="addBillCategory">＋ 自定义</button>
       </view>
-      <view class="local-only-note"><text>本地账本</text><text>这条账目只保存在当前微信设备</text></view>
+      <view class="local-only-note"><text>受保护账本</text><text>账目保存到私人数据库，仅管理员可查看</text></view>
     </view>
     <view wx:else class="field">
       <text class="field-label">{{type === 'movie' ? '片名' : type === 'gym' ? '训练名称（可选）' : '为这一刻起个标题'}}</text>
@@ -520,7 +520,7 @@
   </view>
 
   <view class="save-bar">
-    <text>{{type === 'movie' ? '作品资料只保存必要快照' : type === 'ledger' ? '账目仅保存在当前设备，不会同步到服务器' : '内容保存在当前微信设备'}}</text>
+    <text>{{type === 'movie' ? '作品资料只保存必要快照' : type === 'ledger' ? '账目同步到私人数据库，仅管理员可查看' : '内容保存在当前微信设备'}}</text>
     <button class="primary save-button" loading="{{saving}}" disabled="{{saving}}" bindtap="save">
       {{editing ? '保存修改' : type === 'ledger' ? '保存账目' : '放进手记'}}
     </button>
