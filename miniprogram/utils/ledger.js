@@ -4,6 +4,7 @@ const categories = {
 };
 
 const CUSTOM_CATEGORY_KEY = 'rizhi_ledger_custom_categories_v1';
+const BUDGET_KEY = 'rizhi_ledger_budgets_v1';
 
 function customCategories() {
   const saved = wx.getStorageSync(CUSTOM_CATEGORY_KEY);
@@ -106,6 +107,33 @@ function monthSummary(entries, month) {
   };
 }
 
+function budgets() {
+  const saved = wx.getStorageSync(BUDGET_KEY);
+  return saved && typeof saved === 'object' ? saved : {};
+}
+
+function budgetFor(month, expenseCents = 0) {
+  const cents = Number(budgets()[month]) || 0;
+  return {
+    set: cents > 0,
+    cents,
+    amount: money(cents),
+    remaining: cents > 0 ? money(Math.max(0, cents - expenseCents)) : '0.00',
+    over: cents > 0 && expenseCents > cents,
+    percent: cents > 0 ? Math.min(100, Math.round(expenseCents / cents * 100)) : 0
+  };
+}
+
+function setBudget(month, value) {
+  if (!/^\d{4}-\d{2}$/.test(month)) throw new Error('月份格式无效');
+  const all = budgets();
+  const input = String(value || '').trim();
+  if (!input) delete all[month];
+  else all[month] = parseAmount(input);
+  wx.setStorageSync(BUDGET_KEY, all);
+  return budgetFor(month);
+}
+
 module.exports = {
   categories,
   categoriesFor,
@@ -115,5 +143,7 @@ module.exports = {
   directionName,
   signedAmount,
   monthTotals,
-  monthSummary
+  monthSummary,
+  budgetFor,
+  setBudget
 };

@@ -374,6 +374,26 @@
           </view>
         </view>
 
+        <view class="template-shelf">
+          <view class="template-shelf-head">
+            <view>
+              <text>我的训练模板</text>
+              <text>保存动作、负重和组间休息</text>
+            </view>
+            <button bindtap="saveCurrentAsTemplate">＋ 存为模板</button>
+          </view>
+          <view wx:if="{{gym.customTemplates.length}}" class="template-list">
+            <view wx:for="{{gym.customTemplates}}" wx:key="id" class="template-item">
+              <button class="template-apply" data-id="{{item.id}}" bindtap="applyCustomTemplate">
+                <text>{{item.name}}</text>
+                <text>{{item.moves.length}} 个动作</text>
+              </button>
+              <button class="template-delete" data-id="{{item.id}}" bindtap="deleteCustomTemplate">×</button>
+            </view>
+          </view>
+          <text wx:else class="template-empty">完成一次动作编排后，可以保存成自己的模板。</text>
+        </view>
+
         <view class="exercise-list">
           <view
             wx:for="{{gym.exercises}}"

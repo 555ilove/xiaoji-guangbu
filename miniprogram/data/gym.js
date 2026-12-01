@@ -63,4 +63,59 @@ const exerciseNames = [
   '平板支撑'
 ];
 
-module.exports = { presets, exerciseNames };
+const CUSTOM_TEMPLATE_KEY = 'rizhi_gym_custom_templates_v1';
+
+function customTemplates() {
+  const saved = wx.getStorageSync(CUSTOM_TEMPLATE_KEY);
+  return Array.isArray(saved) ? saved : [];
+}
+
+function saveCustomTemplate(name, exercises) {
+  const value = String(name || '').trim().slice(0, 20);
+  if (!value) throw new Error('请输入模板名称');
+  const moves = (exercises || [])
+    .filter(exercise => exercise && exercise.name)
+    .map(exercise => ({
+      name: String(exercise.name).slice(0, 40),
+      load: String(exercise.load || '总重量').slice(0, 20),
+      rest: Math.max(0, Number(exercise.rest) || 0),
+      note: String(exercise.note || '').slice(0, 200),
+      sets: (exercise.sets || []).map(set => ({
+        kg: set.kg === '' || set.kg == null ? '' : String(set.kg),
+        reps: set.reps === '' || set.reps == null ? '' : String(set.reps),
+        rpe: set.rpe === '' || set.rpe == null ? '' : String(set.rpe),
+        type: set.type || '正式'
+      }))
+    }));
+  if (!moves.length) throw new Error('请先添加训练动作');
+  const templates = customTemplates();
+  const template = {
+    id: `custom_${Date.now().toString(36)}`,
+    name: value,
+    moves,
+    updatedAt: new Date().toISOString()
+  };
+  const duplicate = templates.findIndex(item => item.name === value);
+  if (duplicate >= 0) {
+    template.id = templates[duplicate].id;
+    templates[duplicate] = template;
+  } else {
+    templates.unshift(template);
+  }
+  wx.setStorageSync(CUSTOM_TEMPLATE_KEY, templates.slice(0, 10));
+  return templates.slice(0, 10);
+}
+
+function removeCustomTemplate(id) {
+  const templates = customTemplates().filter(item => item.id !== id);
+  wx.setStorageSync(CUSTOM_TEMPLATE_KEY, templates);
+  return templates;
+}
+
+module.exports = {
+  presets,
+  exerciseNames,
+  customTemplates,
+  saveCustomTemplate,
+  removeCustomTemplate
+};

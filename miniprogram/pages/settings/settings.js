@@ -16,7 +16,7 @@ Page({
     apiEnabled: backend.enabled(),
     syncing: false,
     syncedAt: '',
-    syncCopy: '手记、偏好和账本可同步，仅当前微信用户可访问'
+    syncCopy: '保存后自动同步，账本仅当前微信用户可访问'
   },
 
   onShow() {

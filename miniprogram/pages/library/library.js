@@ -55,6 +55,7 @@ Page({
     billMonth: '',
     monthTotals: null,
     monthSummary: null,
+    monthBudget: null,
     ledgerCategoryTitle: '支出分类',
     ledgerCategories: [],
     gymSummary: null,
@@ -147,6 +148,9 @@ Page({
         ? { income: monthSummary.income, expense: monthSummary.expense, balance: monthSummary.balance }
         : null,
       monthSummary: activeFilter === 'ledger' ? monthSummary : null,
+      monthBudget: activeFilter === 'ledger'
+        ? ledger.budgetFor(month, monthSummary.expenseCents)
+        : null,
       ledgerCategoryTitle,
       ledgerCategories: activeFilter === 'ledger' ? ledgerCategories.slice(0, 6) : [],
       gymSummary: activeFilter === 'gym' ? training.weeklySummary(entries) : null,
@@ -178,6 +182,29 @@ Page({
 
   chooseBillDirection(event) {
     this.setData({ billDirection: event.currentTarget.dataset.id }, () => this.refresh());
+  },
+
+  editBudget() {
+    const month = this.data.billMonth || format.dateString().slice(0, 7);
+    wx.showModal({
+      title: `${month} 预算`,
+      editable: true,
+      content: this.data.monthBudget && this.data.monthBudget.set
+        ? this.data.monthBudget.amount
+        : '',
+      placeholderText: '输入本月支出预算，留空可取消',
+      confirmText: '保存',
+      success: result => {
+        if (!result.confirm) return;
+        try {
+          ledger.setBudget(month, result.content || '');
+          this.refresh();
+          wx.showToast({ title: result.content ? '预算已保存' : '预算已取消', icon: 'success' });
+        } catch (error) {
+          wx.showToast({ title: error.message || '预算格式错误', icon: 'none' });
+        }
+      }
+    });
   },
 
   chooseSubFilter(event) {

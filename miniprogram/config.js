@@ -16,6 +16,7 @@ module.exports = {
     profile: 'rizhi_profile_v3',
     initialized: 'rizhi_initialized_v3',
     session: 'rizhi_session_v1',
-    syncQueue: 'rizhi_sync_queue_v1'
+    syncQueue: 'rizhi_sync_queue_v1',
+    autoSyncAt: 'rizhi_auto_sync_at_v1'
   }
 };

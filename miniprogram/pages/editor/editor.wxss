@@ -1694,6 +1694,92 @@ button.save-button {
   font-size: 11px;
 }
 
+.template-shelf {
+  margin: 12px 0 17px;
+  padding: 14px;
+  border: 1px solid rgba(255,255,255,.11);
+  border-radius: 14px;
+  background: rgba(255,255,255,.035);
+}
+.template-shelf-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.template-shelf-head > view {
+  min-width: 0;
+  flex: 1;
+  display: grid;
+  gap: 3px;
+}
+.template-shelf-head text:first-child {
+  color: #eaf5fb;
+  font-size: 14px;
+  font-weight: 620;
+}
+.template-shelf-head text:last-child {
+  color: #8399a8;
+  font-size: 11px;
+}
+.template-shelf-head button {
+  width: auto;
+  min-height: 36px;
+  padding: 0 11px;
+  border: 1px solid rgba(102,212,255,.18);
+  border-radius: 999px;
+  color: #9cdff7;
+  font-size: 11px;
+}
+.template-list {
+  display: grid;
+  gap: 7px;
+  margin-top: 11px;
+}
+.template-item {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.template-apply {
+  min-width: 0;
+  min-height: 42px;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 0 12px;
+  border-radius: 10px;
+  background: rgba(255,255,255,.04);
+  text-align: left;
+}
+.template-apply text:first-child {
+  overflow: hidden;
+  color: #e8f4fa;
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.template-apply text:last-child {
+  flex: none;
+  color: #7f96a6;
+  font-size: 10px;
+}
+.template-delete {
+  width: 34px;
+  height: 34px;
+  flex: none;
+  color: #a78c90;
+  font-size: 18px;
+}
+.template-empty {
+  display: block;
+  margin-top: 10px;
+  color: #718693;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
 /* Moment and training mobile readability */
 .media-add {
   width: 100% !important;

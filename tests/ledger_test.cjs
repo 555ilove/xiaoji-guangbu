@@ -42,6 +42,13 @@ assert.deepEqual(summary.expenseCategories[0], {
 });
 assert.equal(summary.incomeCategories[0].category, '工资');
 
+ledger.setBudget('2026-12', '500');
+const budget = ledger.budgetFor('2026-12', 10000);
+assert.equal(budget.set, true);
+assert.equal(budget.amount, '500.00');
+assert.equal(budget.remaining, '400.00');
+assert.equal(budget.percent, 20);
+
 const customExpense = ledger.addCategory('expense', '宠物');
 assert.ok(customExpense.includes('宠物'));
 assert.ok(ledger.categoriesFor('expense').includes('宠物'));

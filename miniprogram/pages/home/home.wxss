@@ -162,6 +162,53 @@ button.module-ledger {
   white-space: nowrap;
 }
 
+button.review-entry-card {
+  width:100%;
+  min-height:88px;
+  display:flex;
+  align-items:center;
+  gap:14px;
+  margin:0 0 16px;
+  padding:15px 16px;
+  border:1px solid rgba(102,212,255,.18);
+  border-radius:14px;
+  background:
+    radial-gradient(circle at 92% 0%, rgba(105,212,251,.18), transparent 44%),
+    linear-gradient(135deg,#1d3140,#131b26);
+  text-align:left;
+}
+.review-entry-copy {
+  min-width:0;
+  flex:1;
+  display:grid;
+  gap:3px;
+}
+.review-entry-copy text:first-child {
+  color:#75d5f9;
+  font-size:11px;
+  font-weight:650;
+}
+.review-entry-copy text:nth-child(2) {
+  color:#f2f9fd;
+  font-size:19px;
+  font-weight:650;
+}
+.review-entry-copy text:last-child {
+  overflow:hidden;
+  color:#90a7b5;
+  font-size:11px;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+.review-entry-action {
+  flex:none;
+  display:flex;
+  align-items:center;
+  gap:8px;
+  color:#91cbdf;
+  font-size:11px;
+}
+
 .reminder-section {
   margin: 2px 0 8px;
 }

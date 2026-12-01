@@ -1,4 +1,5 @@
 const config = require('./config');
+const sync = require('./utils/sync');
 
 App({
   onLaunch() {
@@ -8,6 +9,10 @@ App({
         traceUser: true
       });
     }
+  },
+
+  onShow() {
+    sync.autoSync();
   },
 
   globalData: {

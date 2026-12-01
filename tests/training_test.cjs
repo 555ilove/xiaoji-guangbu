@@ -1,6 +1,17 @@
 const assert = require('node:assert/strict');
 
+const storage = new Map();
+global.wx = {
+  getStorageSync(key) {
+    return storage.has(key) ? storage.get(key) : '';
+  },
+  setStorageSync(key, value) {
+    storage.set(key, value);
+  }
+};
+
 const training = require('../miniprogram/utils/training');
+const gym = require('../miniprogram/data/gym');
 
 const entries = [
   {
@@ -74,5 +85,11 @@ assert.equal(record.isPr, true);
 assert.ok(record.best.value > record.previousBest);
 assert.equal(record.best.kg, 40);
 assert.equal(record.best.reps, 6);
+
+const templates = gym.saveCustomTemplate('周一深蹲', entries[1].exercises);
+assert.equal(templates[0].name, '周一深蹲');
+assert.equal(gym.customTemplates()[0].moves[0].name, '杠铃深蹲');
+const remaining = gym.removeCustomTemplate(templates[0].id);
+assert.equal(remaining.length, 0);
 
 console.log('TRAINING SUMMARY PASS');

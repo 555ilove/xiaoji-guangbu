@@ -1,5 +1,6 @@
 const backend = require('./backend');
 const store = require('./store');
+const config = require('../config');
 
 function updatedTime(entry) {
   const value = Date.parse(entry && entry.updatedAt);
@@ -231,7 +232,21 @@ async function syncNow() {
   };
 }
 
+async function autoSync(force = false) {
+  if (!backend.enabled()) return null;
+  const lastSyncAt = Number(wx.getStorageSync(config.storageKeys.autoSyncAt)) || 0;
+  if (!force && Date.now() - lastSyncAt < 5 * 60 * 1000) return null;
+  try {
+    const result = await syncNow();
+    wx.setStorageSync(config.storageKeys.autoSyncAt, Date.now());
+    return result;
+  } catch {
+    return null;
+  }
+}
+
 module.exports = {
   syncNow,
+  autoSync,
   updatedTime
 };

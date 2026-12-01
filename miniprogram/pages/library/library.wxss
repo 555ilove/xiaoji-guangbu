@@ -299,6 +299,55 @@ button.entry-row {
   text-align: right;
 }
 
+.budget-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 13px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(102,212,255,.11);
+}
+.budget-copy {
+  min-width: 0;
+  flex: 1;
+  display: grid;
+  gap: 3px;
+}
+.budget-copy text:first-child {
+  color: #abc9d7;
+  font-size: 12px;
+}
+.budget-copy text:last-child {
+  color: #7f99a8;
+  font-size: 10px;
+}
+.budget-row button {
+  width: auto;
+  min-height: 32px;
+  margin: 0;
+  padding: 0 10px;
+  border: 1px solid rgba(102,212,255,.18);
+  border-radius: 999px;
+  color: #9fdcf3;
+  font-size: 11px;
+}
+.budget-track {
+  height: 5px;
+  margin-top: 9px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(255,255,255,.07);
+}
+.budget-track view {
+  height: 100%;
+  min-width: 3px;
+  border-radius: inherit;
+  background: linear-gradient(90deg,#56c9f5,#c4f3ff);
+}
+.budget-track.over view {
+  background: linear-gradient(90deg,#e28989,#ffc8a7);
+}
+
 .activity-summary,
 .moment-month-summary {
   margin: 12px 0 18px;

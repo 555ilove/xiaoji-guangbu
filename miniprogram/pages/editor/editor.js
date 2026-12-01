@@ -6,8 +6,15 @@ const media = require('../../utils/media');
 const catalog = require('../../utils/catalog');
 const backend = require('../../utils/backend');
 const config = require('../../config');
-const { presets, exerciseNames } = require('../../data/gym');
+const {
+  presets,
+  exerciseNames,
+  customTemplates: loadCustomTemplates,
+  saveCustomTemplate,
+  removeCustomTemplate
+} = require('../../data/gym');
 const training = require('../../utils/training');
+const sync = require('../../utils/sync');
 
 const typeOptions = Object.entries(format.TYPES).map(([id, label]) => ({ id, label }));
 
@@ -98,6 +105,7 @@ function defaultGym() {
     cardioTypes: ['未记录', '跑步', '骑行', '游泳', '快走', '力量循环'],
     metrics: { volume: 0, sets: 0, reps: 0, top1rm: 0 },
     exercises: [createExercise()],
+    customTemplates: [],
     lastWorkout: null,
     restTimer: {
       active: false,
@@ -240,6 +248,7 @@ Page({
     if (type === 'gym') {
       this.refreshGymMetrics();
       this.refreshLastWorkout();
+      this.refreshCustomTemplates();
     }
     if (type === 'movie') this.refreshMovieFlags();
   },
@@ -534,6 +543,68 @@ Page({
           latest.minutes ? `${latest.minutes} 分钟` : ''
         ].filter(Boolean).join(' · ')
       } : null
+    });
+  },
+
+  refreshCustomTemplates() {
+    this.setData({ 'gym.customTemplates': loadCustomTemplates() });
+  },
+
+  saveCurrentAsTemplate() {
+    const exercises = this.data.gym.exercises.filter(exercise => exercise.name);
+    if (!exercises.length) {
+      wx.showToast({ title: '请先填写训练动作', icon: 'none' });
+      return;
+    }
+    wx.showModal({
+      title: '保存训练模板',
+      editable: true,
+      placeholderText: '例如：周一上肢',
+      confirmText: '保存',
+      success: result => {
+        if (!result.confirm || !result.content) return;
+        try {
+          const templates = saveCustomTemplate(result.content, exercises);
+          this.setData({ 'gym.customTemplates': templates });
+          wx.showToast({ title: '模板已保存', icon: 'success' });
+        } catch (error) {
+          wx.showToast({ title: error.message || '保存失败', icon: 'none' });
+        }
+      }
+    });
+  },
+
+  applyCustomTemplate(event) {
+    const template = this.data.gym.customTemplates.find(
+      item => item.id === event.currentTarget.dataset.id
+    );
+    if (!template) return;
+    const exercises = template.moves.map(move => ({
+      ...createExercise(move.name, move.load),
+      rest: Number(move.rest) || 90,
+      note: move.note || '',
+      sets: move.sets.length
+        ? move.sets.map(set => ({ ...emptySet(), ...set }))
+        : [emptySet()]
+    }));
+    this.setData({
+      'gym.preset': '',
+      'gym.exercises': exercises,
+      title: this.data.title || template.name
+    }, () => this.refreshGymMetrics());
+  },
+
+  deleteCustomTemplate(event) {
+    const id = event.currentTarget.dataset.id;
+    wx.showModal({
+      title: '删除这个模板？',
+      content: '不会删除已经保存的训练记录。',
+      confirmText: '删除',
+      confirmColor: '#e47777',
+      success: result => {
+        if (!result.confirm) return;
+        this.setData({ 'gym.customTemplates': removeCustomTemplate(id) });
+      }
     });
   },
 
@@ -856,6 +927,7 @@ Page({
         });
       }
       store.upsertEntry(entry);
+      sync.autoSync(true);
       wx.hideLoading();
       wx.showToast({ title: '已保存', icon: 'success' });
       setTimeout(() => {

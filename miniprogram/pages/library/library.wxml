@@ -52,6 +52,17 @@
       <view><text>收入</text><text>{{monthTotals.income}}</text></view>
       <view><text>结余</text><text>{{monthTotals.balance}}</text></view>
     </view>
+    <view class="budget-row">
+      <view class="budget-copy">
+        <text>月度支出预算</text>
+        <text wx:if="{{monthBudget.set}}">已用 {{monthBudget.percent}}% · 剩余 ¥{{monthBudget.remaining}}</text>
+        <text wx:else>尚未设置预算</text>
+      </view>
+      <button bindtap="editBudget">{{monthBudget.set ? '¥' + monthBudget.amount : '设置'}}</button>
+    </view>
+    <view wx:if="{{monthBudget.set}}" class="budget-track {{monthBudget.over ? 'over' : ''}}">
+      <view style="width: {{monthBudget.percent}}%"></view>
+    </view>
     <view wx:if="{{ledgerCategories.length}}" class="ledger-breakdown">
       <view class="breakdown-heading">
         <text>{{ledgerCategoryTitle}}</text>

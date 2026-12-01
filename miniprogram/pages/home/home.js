@@ -4,6 +4,7 @@ const { chromeMetrics } = require('../../utils/chrome');
 const store = require('../../utils/store');
 const format = require('../../utils/format');
 const backend = require('../../utils/backend');
+const review = require('../../utils/review');
 
 function entryMeta(entry) {
   if (entry.kind === 'ledger') return ledger.signedAmount(entry);
@@ -37,7 +38,8 @@ Page({
     profile: { name: '旅人' },
     modules: [],
     feature: null,
-    watchAlerts: []
+    watchAlerts: [],
+    reviewPreview: null
   },
 
   onShow() {
@@ -52,6 +54,7 @@ Page({
     const preferred = journal.find(entry => !entry.sample) || journal.find(entry => entry.id === 'walk') || journal[0];
     const feature = preferred ? decorate(preferred) : null;
     const totals = ledger.monthTotals(entries, format.dateString().slice(0, 7));
+    const reviewReport = review.buildReview(entries);
     const modules = Object.entries(format.TYPES).map(([kind, label]) => {
       const latest = entries.find(entry => entry.kind === kind);
       return {
@@ -89,7 +92,8 @@ Page({
       profile: { ...profile, avatar: String(profile.name || '旅人').slice(0, 1) },
       modules,
       feature,
-      watchAlerts
+      watchAlerts,
+      reviewPreview: reviewReport.totals
     });
   },
 
@@ -155,5 +159,9 @@ Page({
 
   openSettings() {
     wx.navigateTo({ url: '/pages/settings/settings' });
+  },
+
+  openReview() {
+    wx.navigateTo({ url: '/pages/review/review' });
   }
 });

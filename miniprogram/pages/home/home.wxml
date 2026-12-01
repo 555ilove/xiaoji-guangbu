@@ -39,6 +39,18 @@
       </button>
     </view>
 
+    <button class="review-entry-card" bindtap="openReview">
+      <view class="review-entry-copy">
+        <text>最近 7 天</text>
+        <text>生活回顾</text>
+        <text>{{reviewPreview.moments}} 个瞬间 · {{reviewPreview.workouts}} 次训练 · 支出 ¥{{reviewPreview.expense}}</text>
+      </view>
+      <view class="review-entry-action">
+        <text>查看变化</text>
+        <view class="row-arrow"></view>
+      </view>
+    </button>
+
     <view wx:if="{{watchAlerts.length}}" class="reminder-section">
       <view class="shelf-heading">追番日程</view>
       <view class="reminder-list">

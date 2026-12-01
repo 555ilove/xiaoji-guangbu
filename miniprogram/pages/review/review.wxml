@@ -1,0 +1,117 @@
+<import src="/templates/chrome.wxml"/>
+<view class="page review-page page-enter">
+  <template is="journal-header" data="{{chrome, profile}}"/>
+
+  <block wx:if="{{report}}">
+  <view class="review-heading">
+    <text class="review-kicker">生活回顾</text>
+    <text class="review-title">最近 7 天</text>
+    <text class="review-range">{{report.range.label}}</text>
+    <text class="review-lead">零星记录汇在一起，就是这段时间真正留下的生活。</text>
+  </view>
+
+  <view class="review-summary-grid">
+    <button data-kind="moment" bindtap="openModule" class="review-card mood-card">
+      <text>{{report.totals.moments}}</text>
+      <text>生活瞬间</text>
+      <text>{{report.totals.favorites}} 条珍藏 · {{report.totals.media}} 份影像</text>
+    </button>
+    <button data-kind="movie" bindtap="openModule" class="review-card movie-card">
+      <text>{{report.totals.movies}}</text>
+      <text>观影手记</text>
+      <text>本周推进 {{report.totals.episodes}} 集</text>
+    </button>
+    <button data-kind="gym" bindtap="openModule" class="review-card training-card">
+      <text>{{report.totals.workouts}}</text>
+      <text>训练次数</text>
+      <text>{{report.totals.volume}} kg · {{report.totals.sets}} 组</text>
+    </button>
+    <button data-kind="ledger" bindtap="openModule" class="review-card ledger-card">
+      <text>¥{{report.totals.balance}}</text>
+      <text>本周结余</text>
+      <text>收入 ¥{{report.totals.income}} · 支出 ¥{{report.totals.expense}}</text>
+    </button>
+  </view>
+
+  <view class="review-section glass">
+    <view class="review-section-head">
+      <view><text>六个月趋势</text><text>不追求完美，只看变化</text></view>
+    </view>
+    <view class="trend-block">
+      <view class="trend-label"><text>训练容量</text><text>kg</text></view>
+      <view class="trend-bars">
+        <view wx:for="{{report.trends}}" wx:key="key" class="trend-column">
+          <text>{{item.volumeLabel}}</text>
+          <view class="trend-track"><view class="trend-fill training-fill" style="height: {{item.volumePercent}}%"></view></view>
+          <text>{{item.label}}</text>
+        </view>
+      </view>
+    </view>
+    <view class="trend-block">
+      <view class="trend-label"><text>生活支出</text><text>元</text></view>
+      <view class="trend-bars">
+        <view wx:for="{{report.trends}}" wx:key="key" class="trend-column">
+          <text>{{item.expense}}</text>
+          <view class="trend-track"><view class="trend-fill ledger-fill" style="height: {{item.expensePercent}}%"></view></view>
+          <text>{{item.label}}</text>
+        </view>
+      </view>
+    </view>
+    <view class="trend-block">
+      <view class="trend-label"><text>生活瞬间</text><text>条</text></view>
+      <view class="trend-bars">
+        <view wx:for="{{report.trends}}" wx:key="key" class="trend-column">
+          <text>{{item.moments}}</text>
+          <view class="trend-track"><view class="trend-fill moment-fill" style="height: {{item.momentPercent}}%"></view></view>
+          <text>{{item.label}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view class="review-section-head standalone"><view><text>这段日子的切片</text><text>值得再翻一次</text></view></view>
+  <view class="highlight-list">
+    <button
+      wx:if="{{report.highlights.favoriteMoment}}"
+      class="highlight-row"
+      data-id="{{report.highlights.favoriteMoment.id}}"
+      bindtap="openEntry"
+    >
+      <image src="{{report.highlights.favoriteMoment.cover}}" mode="aspectFill"></image>
+      <view><text>珍藏瞬间</text><text>{{report.highlights.favoriteMoment.title}}</text><text>{{report.highlights.favoriteMoment.notePreview}}</text></view>
+      <text class="highlight-arrow">›</text>
+    </button>
+    <button
+      wx:if="{{report.highlights.latestWorkout}}"
+      class="highlight-row"
+      data-id="{{report.highlights.latestWorkout.id}}"
+      bindtap="openEntry"
+    >
+      <image src="{{report.highlights.latestWorkout.cover}}" mode="aspectFill"></image>
+      <view><text>最近训练</text><text>{{report.highlights.latestWorkout.title}}</text><text>{{report.highlights.latestWorkout.metaText}}</text></view>
+      <text class="highlight-arrow">›</text>
+    </button>
+    <button
+      wx:if="{{report.highlights.follow}}"
+      class="highlight-row"
+      data-id="{{report.highlights.follow.id}}"
+      bindtap="openEntry"
+    >
+      <image src="{{report.highlights.follow.cover}}" mode="aspectFill"></image>
+      <view><text>追番进度</text><text>{{report.highlights.follow.title}}</text><text>{{report.highlights.follow.airText}} · {{report.highlights.follow.nextText}}</text></view>
+      <text class="highlight-arrow">›</text>
+    </button>
+  </view>
+
+  <view class="review-section-head standalone"><view><text>个人纪录</text><text>按估算 1RM 排列</text></view></view>
+  <view class="record-wall glass">
+    <button wx:for="{{report.records}}" wx:key="name" data-id="{{item.entryId}}" bindtap="openEntry" class="record-row">
+      <view><text>{{item.name}}</text><text>{{item.date}}</text></view>
+      <text>{{item.value}} kg</text>
+    </button>
+    <text wx:if="{{!report.records.length}}" class="review-empty">完成力量训练后，这里会出现动作纪录。</text>
+  </view>
+  </block>
+
+  <bottom-nav active="home" kind="moment"></bottom-nav>
+</view>
