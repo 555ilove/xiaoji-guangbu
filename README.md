@@ -59,7 +59,7 @@ node tests/miniprogram_cloud_client_test.cjs
 
 ## 数据来源
 
-影视资料可通过 TMDB 官方 API 获取。使用时需遵守 TMDB API 条款并保留相应署名。仓库不包含任何 API Token、用户数据库或上传的私人附件。
+电影和剧集资料可通过 TMDB 官方 API 获取，番剧同时支持 Bangumi v0 官方 API 作为补充来源。使用时需遵守各平台 API 条款并保留相应署名。仓库不包含任何 API Token、用户数据库或上传的私人附件。
 
 This product uses the TMDB API but is not endorsed or certified by TMDB.
 

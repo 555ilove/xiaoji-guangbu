@@ -8,6 +8,8 @@ const db = cloud.database();
 const CACHE_COLLECTION = 'rizhi_catalog_cache';
 const CONFIG_COLLECTION = 'rizhi_config';
 const CACHE_TTL_MS = 24 * 60 * 60 * 1000;
+const BANGUMI_BASE_URL = 'https://api.bgm.tv';
+const BANGUMI_USER_AGENT = 'XiaojiGuangbu/1.0 (https://github.com/555ilove/xiaoji-guangbu)';
 
 const demo = [
   {
@@ -111,6 +113,45 @@ async function requestJson(url, headers) {
   }
 }
 
+function requestBangumi(method, pathname, body = null, timeoutMs = 1800) {
+  return new Promise((resolve, reject) => {
+    const payload = body ? JSON.stringify(body) : null;
+    const request = https.request(
+      `${BANGUMI_BASE_URL}${pathname}`,
+      {
+        method,
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json',
+          'User-Agent': BANGUMI_USER_AGENT,
+          ...(payload ? { 'Content-Length': Buffer.byteLength(payload) } : {})
+        }
+      },
+      response => {
+        let data = '';
+        response.setEncoding('utf8');
+        response.on('data', chunk => { data += chunk; });
+        response.on('end', () => {
+          try {
+            const parsed = data ? JSON.parse(data) : {};
+            if (response.statusCode < 200 || response.statusCode >= 300) {
+              reject(new Error(parsed.description || parsed.message || `Bangumi 请求失败：${response.statusCode}`));
+              return;
+            }
+            resolve(parsed);
+          } catch (error) {
+            reject(error);
+          }
+        });
+      }
+    );
+    request.setTimeout(timeoutMs, () => request.destroy(new Error('Bangumi 请求超时')));
+    request.on('error', reject);
+    if (payload) request.write(payload);
+    request.end();
+  });
+}
+
 function typeOf(row) {
   if (row.media_type === 'movie') return 'movie';
   return row.original_language === 'ja' && (row.genre_ids || []).includes(16) ? 'anime' : 'series';
@@ -144,6 +185,88 @@ function mapItem(row) {
     tone: ['#43576b', '#141c27'],
     posterMark: (row.title || row.name || '影').slice(0, 1)
   };
+}
+
+function bangumiCover(images) {
+  if (!images) return '';
+  return images.large || images.common || images.medium || images.small || images.grid || '';
+}
+
+function bangumiTags(row) {
+  const tags = row.meta_tags || [];
+  const publicTags = (row.tags || []).map(tag => tag && tag.name).filter(Boolean);
+  return [...new Set([...tags, ...publicTags])].slice(0, 8);
+}
+
+function mapBangumiItem(row) {
+  const date = String(row.date || '');
+  const title = row.name_cn || row.name || '';
+  const totalEpisodes = Number(row.eps || row.total_episodes || 0);
+  return {
+    catalogId: `bangumi:anime:${row.id}`,
+    provider: 'bangumi',
+    providerLabel: 'Bangumi',
+    title,
+    originalTitle: row.name || '',
+    aliases: [row.name, row.name_cn].filter((value, index, list) => value && list.indexOf(value) === index),
+    type: 'anime',
+    format: '番剧',
+    year: date.slice(0, 4),
+    region: '',
+    genres: bangumiTags(row).slice(0, 5),
+    runtime: '',
+    totalEpisodes: totalEpisodes ? String(totalEpisodes) : '',
+    nextEpisode: '',
+    nextAirAt: '',
+    overview: String(row.summary || '').slice(0, 3000),
+    cast: [],
+    externalRating: row.rating && row.rating.score ? Number(row.rating.score).toFixed(1) : '',
+    ratingSource: 'Bangumi',
+    coverUrl: bangumiCover(row.images),
+    tone: ['#597d70', '#17252b'],
+    posterMark: title.slice(0, 1) || '番'
+  };
+}
+
+function normalizeTitle(value) {
+  return String(value || '')
+    .toLowerCase()
+    .replace(/[\s\-_:：·,，.!！?？'’"“”《》()（）[\]]/g, '');
+}
+
+function mergeCatalogItems(tmdbItems = [], bangumiItems = []) {
+  const seen = new Set();
+  const merged = [];
+  for (const item of [...tmdbItems, ...bangumiItems]) {
+    const keys = [
+      normalizeTitle(item.title),
+      normalizeTitle(item.originalTitle)
+    ].filter(Boolean);
+    const year = String(item.year || '');
+    if (keys.some(key => seen.has(year ? `${key}:${year}` : key))) continue;
+    for (const key of keys) {
+      seen.add(year ? `${key}:${year}` : key);
+    }
+    merged.push(item);
+  }
+  return merged.slice(0, 10);
+}
+
+async function searchBangumi(query) {
+  const data = await requestBangumi(
+    'POST',
+    '/v0/search/subjects?limit=6',
+    {
+      keyword: query,
+      sort: 'match',
+      filter: {
+        type: [2],
+        nsfw: false
+      }
+    },
+    1800
+  );
+  return (data.data || []).map(mapBangumiItem);
 }
 
 async function getCredentials() {
@@ -192,6 +315,35 @@ async function getTmdbDetails(catalogId, credentials) {
   return { item };
 }
 
+async function getBangumiDetails(catalogId) {
+  const match = /^bangumi:anime:(\d+)$/.exec(String(catalogId || ''));
+  if (!match) return null;
+  const id = match[1];
+  const [subject, characters] = await Promise.all([
+    requestBangumi('GET', `/v0/subjects/${id}`, null, 2200),
+    requestBangumi('GET', `/v0/subjects/${id}/characters`, null, 2200).catch(() => [])
+  ]);
+  const item = mapBangumiItem(subject);
+  const infobox = Object.fromEntries(
+    (subject.infobox || []).map(entry => [
+      entry.key,
+      Array.isArray(entry.value)
+        ? entry.value.map(value => value.v || value).join(' / ')
+        : entry.value
+    ])
+  );
+  item.region = infobox['地区'] || item.region;
+  item.runtime = infobox['动画制作'] ? '' : item.runtime;
+  const characterList = Array.isArray(characters) ? characters : (characters.data || []);
+  item.cast = characterList
+    .flatMap(character => character.actors || [])
+    .map(actor => actor.name)
+    .filter((name, index, list) => name && list.indexOf(name) === index)
+    .slice(0, 6);
+  item.airStatus = infobox['放送状态'] || '';
+  return { item };
+}
+
 function summarizeDetails(row, type) {
   const date = row.release_date || row.first_air_date || '';
   return {
@@ -235,12 +387,15 @@ exports.main = async event => {
   const query = String(event.query || event.q || event.payload?.query || '').trim();
   const cacheId = crypto
     .createHash('sha1')
-    .update(`tmdb:${query.toLowerCase()}`)
+    .update(`catalog-v2:${query.toLowerCase()}`)
     .digest('hex');
   const credentials = await getCredentials();
   const token = credentials.readToken;
   const apiKey = credentials.apiKey;
   if (event.action === 'get' && event.catalogId) {
+    if (String(event.catalogId).startsWith('bangumi:')) {
+      return getBangumiDetails(event.catalogId);
+    }
     if (!token && !apiKey) return { error: 'TMDB 尚未配置' };
     return getTmdbDetails(event.catalogId, credentials);
   }
@@ -271,15 +426,33 @@ exports.main = async event => {
   url.searchParams.set('include_adult', 'false');
 
   try {
-    const data = await requestJson(url, authHeaders(credentials));
-    const items = (data.results || [])
-      .filter(item => ['movie', 'tv'].includes(item.media_type))
-      .map(mapItem)
-      .slice(0, 8);
+    const [tmdbResult, bangumiResult] = await Promise.allSettled([
+      token || apiKey
+        ? requestJson(url, authHeaders(credentials)).then(data => (
+          (data.results || [])
+            .filter(item => ['movie', 'tv'].includes(item.media_type))
+            .map(mapItem)
+            .slice(0, 8)
+        ))
+        : Promise.resolve([]),
+      searchBangumi(query)
+    ]);
+    const tmdbItems = tmdbResult.status === 'fulfilled' ? tmdbResult.value : [];
+    const bangumiItems = bangumiResult.status === 'fulfilled' ? bangumiResult.value : [];
+    const items = mergeCatalogItems(tmdbItems, bangumiItems);
+    const providers = [
+      tmdbItems.length ? 'tmdb' : '',
+      bangumiItems.length ? 'bangumi' : ''
+    ].filter(Boolean);
+    if (!items.length) {
+      throw (tmdbResult.status === 'rejected' && tmdbResult.reason)
+        || (bangumiResult.status === 'rejected' && bangumiResult.reason)
+        || new Error('没有找到影视资料');
+    }
     try {
       await db.collection(CACHE_COLLECTION).doc(cacheId).set({
         data: {
-          source: 'tmdb',
+          source: providers.join('+'),
           query,
           items,
           createdAt: Date.now(),
@@ -287,7 +460,7 @@ exports.main = async event => {
         }
       });
     } catch (error) {}
-    return { source: 'tmdb', items };
+    return { source: providers.join('+'), items };
   } catch (error) {
     try {
       const cached = await db.collection(CACHE_COLLECTION).doc(cacheId).get();
