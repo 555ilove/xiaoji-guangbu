@@ -3,21 +3,35 @@ const https = require('https');
 const BASE_URL = (process.env.BANGUMI_BASE_URL || 'https://api.bgm.tv').replace(/\/+$/, '');
 const USER_AGENT = 'XiaojiGuangbu/1.0 (https://github.com/555ilove/xiaoji-guangbu)';
 
-function requestJson(method, pathname, body = null, timeoutMs = 1600) {
+function requestOnce(method, pathname, body = null, timeoutMs = 1500, address = '') {
   return new Promise((resolve, reject) => {
     const payload = body ? JSON.stringify(body) : null;
     let settled = false;
+    const options = {
+      method,
+      headers: {
+        Accept: 'application/json',
+        'Content-Type': 'application/json',
+        'User-Agent': USER_AGENT,
+        ...(payload ? { 'Content-Length': Buffer.byteLength(payload) } : {})
+      }
+    };
+    if (address) {
+      options.lookup = (hostname, lookupOptions, callback) => {
+        if (typeof lookupOptions === 'function') {
+          callback = lookupOptions;
+          lookupOptions = {};
+        }
+        if (lookupOptions && lookupOptions.all) {
+          callback(null, [{ address, family: 4 }]);
+          return;
+        }
+        callback(null, address, 4);
+      };
+    }
     const request = https.request(
       `${BASE_URL}${pathname}`,
-      {
-        method,
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json',
-          'User-Agent': USER_AGENT,
-          ...(payload ? { 'Content-Length': Buffer.byteLength(payload) } : {})
-        }
-      },
+      options,
       response => {
         let data = '';
         response.setEncoding('utf8');
@@ -54,6 +68,29 @@ function requestJson(method, pathname, body = null, timeoutMs = 1600) {
     if (payload) request.write(payload);
     request.end();
   });
+}
+
+async function requestJson(method, pathname, body = null, timeoutMs = 1500) {
+  const addresses = String(
+    process.env.BANGUMI_API_FALLBACK_IPS
+      || '104.26.9.23,104.26.8.23,172.67.73.67'
+  )
+    .split(',')
+    .map(value => value.trim())
+    .filter(Boolean);
+  let firstError = null;
+  for (const address of addresses) {
+    try {
+      return await requestOnce(method, pathname, body, 900, address);
+    } catch (error) {
+      firstError = firstError || error;
+    }
+  }
+  try {
+    return await requestOnce(method, pathname, body, timeoutMs);
+  } catch (error) {
+    throw firstError || error;
+  }
 }
 
 function coverUrl(images) {
