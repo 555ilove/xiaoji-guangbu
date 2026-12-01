@@ -5,11 +5,17 @@ const zlib = require('zlib');
 
 const CATALOG_FILE = path.join(__dirname, 'data', 'catalog.json.br');
 const DETAILS_FILE = path.join(__dirname, 'data', 'details.json.br');
+const SCHEDULE_FILE = path.join(__dirname, 'data', 'schedule.json.br');
 const LIVE_BASE_URL = String(process.env.BANGUMI_BASE_URL || 'https://api.bgm.tv').replace(/\/+$/, '');
+const REMOTE_SCHEDULE_URL = process.env.BANGUMI_SCHEDULE_URL
+  || 'https://cdn.jsdelivr.net/gh/555ilove/xiaoji-guangbu@main/cloudfunctions/bangumi/data/schedule.json.br';
 const USER_AGENT = 'XiaojiGuangbu/1.0 (https://github.com/555ilove/xiaoji-guangbu)';
 
 let catalogSnapshot = null;
 let detailsSnapshot = null;
+let scheduleSnapshot = null;
+let scheduleCheckedAt = 0;
+let catalogIndex = null;
 
 const FORMAT_LABELS = {
   1: 'TV 动画',
@@ -44,9 +50,96 @@ function catalogData() {
   return catalogSnapshot;
 }
 
+function recordById(id) {
+  if (!catalogIndex) {
+    catalogIndex = new Map(catalogData().r.map(record => [Number(record[0]), record]));
+  }
+  return catalogIndex.get(Number(id)) || null;
+}
+
 function detailsData() {
   if (!detailsSnapshot) detailsSnapshot = loadBrotliJson(DETAILS_FILE);
   return detailsSnapshot;
+}
+
+function embeddedScheduleData() {
+  if (!scheduleSnapshot) scheduleSnapshot = loadBrotliJson(SCHEDULE_FILE);
+  return scheduleSnapshot;
+}
+
+function downloadBrotliJson(url, timeoutMs = 1200) {
+  return new Promise((resolve, reject) => {
+    let settled = false;
+    const request = https.get(url, {
+      headers: {
+        Accept: 'application/octet-stream',
+        'User-Agent': USER_AGENT
+      }
+    }, response => {
+      if (
+        response.statusCode >= 300
+        && response.statusCode < 400
+        && response.headers.location
+      ) {
+        response.resume();
+        settled = true;
+        clearTimeout(timer);
+        downloadBrotliJson(response.headers.location, timeoutMs).then(resolve, reject);
+        return;
+      }
+      if (response.statusCode < 200 || response.statusCode >= 300) {
+        response.resume();
+        settled = true;
+        clearTimeout(timer);
+        reject(new Error(`日程请求失败：${response.statusCode}`));
+        return;
+      }
+      const chunks = [];
+      response.on('data', chunk => chunks.push(chunk));
+      response.on('end', () => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        try {
+          resolve(JSON.parse(zlib.brotliDecompressSync(Buffer.concat(chunks)).toString('utf8')));
+        } catch (error) {
+          reject(error);
+        }
+      });
+    });
+    const timer = setTimeout(() => {
+      if (settled) return;
+      settled = true;
+      request.destroy();
+      reject(new Error('日程请求超时'));
+    }, timeoutMs);
+    request.on('error', error => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      reject(error);
+    });
+  });
+}
+
+async function scheduleData() {
+  const embedded = embeddedScheduleData();
+  if (
+    process.env.BANGUMI_DISABLE_REMOTE_SCHEDULE === 'true'
+    || Date.now() - scheduleCheckedAt < 6 * 60 * 60 * 1000
+  ) {
+    return scheduleSnapshot || embedded;
+  }
+  scheduleCheckedAt = Date.now();
+  try {
+    const remote = await downloadBrotliJson(REMOTE_SCHEDULE_URL);
+    if (remote && remote.items && Number(remote.count) > 1000) {
+      scheduleSnapshot = remote;
+    }
+  } catch {
+    scheduleSnapshot = embedded;
+  }
+  return scheduleSnapshot;
 }
 
 function normalizeText(value) {
@@ -116,6 +209,55 @@ function coverForRecord(record) {
   return proxyCover(source);
 }
 
+function parsePeriodMs(broadcast) {
+  const match = /\/P(?:(\d+)D|(\d+)W)$/i.exec(String(broadcast || ''));
+  if (!match) return 0;
+  const days = Number(match[1] || 0) + Number(match[2] || 0) * 7;
+  return days > 0 ? days * 24 * 60 * 60 * 1000 : 0;
+}
+
+function chinaDateTime(value) {
+  const shifted = new Date(value.getTime() + 8 * 60 * 60 * 1000);
+  return [
+    shifted.getUTCFullYear(),
+    String(shifted.getUTCMonth() + 1).padStart(2, '0'),
+    String(shifted.getUTCDate()).padStart(2, '0')
+  ].join('-') + 'T' + [
+    String(shifted.getUTCHours()).padStart(2, '0'),
+    String(shifted.getUTCMinutes()).padStart(2, '0')
+  ].join(':');
+}
+
+function nextAiring(schedule, totalEpisodes, now = Date.now()) {
+  if (!Array.isArray(schedule)) return null;
+  const begin = Date.parse(schedule[2] || '');
+  const broadcastStart = /^R\/([^/]+)\//.exec(String(schedule[3] || ''));
+  const start = Date.parse(broadcastStart ? broadcastStart[1] : schedule[2] || '');
+  if (!Number.isFinite(start)) return null;
+
+  const period = parsePeriodMs(schedule[3]);
+  const end = Date.parse(schedule[4] || '');
+  let airingAt = start;
+  let episode = 1;
+
+  if (period > 0) {
+    if (airingAt <= now) {
+      const intervalsPassed = Math.floor((now - airingAt) / period) + 1;
+      airingAt += intervalsPassed * period;
+    }
+    episode = Math.round((airingAt - start) / period) + 1;
+  } else if (airingAt <= now || !Number.isFinite(begin)) {
+    return null;
+  }
+
+  if (Number.isFinite(end) && airingAt > end) return null;
+  if (totalEpisodes > 0 && episode > totalEpisodes) return null;
+  return {
+    episode: String(episode),
+    airAt: chinaDateTime(new Date(airingAt))
+  };
+}
+
 function mapArchiveItem(record) {
   const id = Number(record[0]);
   const originalTitle = String(record[2] || '');
@@ -128,6 +270,8 @@ function mapArchiveItem(record) {
   const totalEpisodes = Number(record[6] || 0);
   const score = Number(record[7] || 0);
   const data = catalogData();
+  const schedule = (scheduleSnapshot || embeddedScheduleData()).items[String(id)];
+  const next = nextAiring(schedule, totalEpisodes);
 
   return {
     catalogId: `bangumi:anime:${id}`,
@@ -146,8 +290,8 @@ function mapArchiveItem(record) {
     genres: Array.isArray(record[4]) ? record[4].slice(0, 8) : [],
     runtime: '',
     totalEpisodes: totalEpisodes ? String(totalEpisodes) : '',
-    nextEpisode: '',
-    nextAirAt: '',
+    nextEpisode: next ? next.episode : '',
+    nextAirAt: next ? next.airAt : '',
     overview: '',
     cast: [],
     externalRating: score ? (score / 10).toFixed(1) : '',
@@ -158,6 +302,7 @@ function mapArchiveItem(record) {
     sourceUrl: `https://bgm.tv/subject/${id}`,
     dataSource: 'Bangumi 官方归档',
     dataUpdatedAt: data.u || '',
+    scheduleUpdatedAt: (scheduleSnapshot || embeddedScheduleData()).generatedAt || '',
     tone: ['#597d70', '#17252b'],
     posterMark: title.slice(0, 1) || '番'
   };
@@ -167,7 +312,7 @@ function archiveDetails(catalogId) {
   const match = /^bangumi:anime:(\d+)$/.exec(String(catalogId || ''));
   if (!match) return null;
   const id = Number(match[1]);
-  const record = catalogData().r.find(item => Number(item[0]) === id);
+  const record = recordById(id);
   if (!record) return null;
 
   const item = mapArchiveItem(record);
@@ -359,12 +504,15 @@ async function getLiveDetails(catalogId) {
 exports.main = async event => {
   try {
     const data = catalogData();
+    await scheduleData();
     if (event.action === 'status') {
       return {
         ok: true,
         source: 'bangumi-archive',
         recordCount: data.n,
         updatedAt: data.u,
+        scheduleCount: scheduleSnapshot ? scheduleSnapshot.count : 0,
+        scheduleUpdatedAt: scheduleSnapshot ? scheduleSnapshot.generatedAt : '',
         liveFallbackEnabled: process.env.BANGUMI_LIVE_FALLBACK === 'true'
       };
     }
@@ -379,6 +527,32 @@ exports.main = async event => {
         if (live) return { ok: true, source: 'bangumi-live', item: live };
       }
       throw new Error('没有找到这部 Bangumi 番剧');
+    }
+
+    if (event.action === 'schedules') {
+      const ids = Array.isArray(event.ids) ? event.ids.slice(0, 100) : [];
+      const items = ids
+        .map(value => {
+          const match = /^bangumi:anime:(\d+)$/.exec(String(value || ''));
+          if (!match) return null;
+          const record = recordById(match[1]);
+          if (!record) return null;
+          const item = mapArchiveItem(record);
+          return {
+            catalogId: item.catalogId,
+            totalEpisodes: item.totalEpisodes,
+            nextEpisode: item.nextEpisode,
+            nextAirAt: item.nextAirAt,
+            scheduleUpdatedAt: item.scheduleUpdatedAt
+          };
+        })
+        .filter(Boolean);
+      return {
+        ok: true,
+        source: 'bangumi-archive',
+        updatedAt: data.u,
+        items
+      };
     }
 
     const query = String(event.query || event.q || '').trim();
@@ -419,5 +593,6 @@ exports.__test = {
   normalizeText,
   searchArchive,
   archiveDetails,
-  mapArchiveItem
+  mapArchiveItem,
+  nextAiring
 };

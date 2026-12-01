@@ -427,6 +427,15 @@ function catalogItem(id) {
   return request(`/api/catalog/items/${encodeURIComponent(id)}`);
 }
 
+function catalogSchedules(ids = []) {
+  const catalogIds = [...new Set(ids.filter(value => String(value).startsWith('bangumi:')))];
+  if (!catalogIds.length || !cloudEnabled()) return Promise.resolve([]);
+  return callCloudFunction('bangumi', {
+    action: 'schedules',
+    ids: catalogIds
+  }).then(result => (Array.isArray(result.items) ? result.items : []));
+}
+
 function reminders(params = {}) {
   return cloudEnabled()
     ? cloudCall('reminders.upcoming', params)
@@ -447,7 +456,10 @@ function requestReminderSubscription() {
           return;
         }
         const save = cloudEnabled()
-          ? cloudCall('subscription.set', { accepted: true })
+          ? cloudCall('subscription.set', {
+              accepted: true,
+              templateId: config.reminderTemplateId
+            })
           : request('/api/subscriptions/reminder', {
               method: 'POST',
               data: { accepted: true }
@@ -483,6 +495,7 @@ module.exports = {
   importBackup,
   searchCatalog,
   catalogItem,
+  catalogSchedules,
   reminders,
   requestReminderSubscription
 };

@@ -10,6 +10,7 @@
 - 日常账本：收入、支出、分类和月度汇总
 - 数据概览：阶段统计、备份、导入和云端同步
 - 影视搜索：支持 TMDB 官方 API；番剧另有 31,431 条 Bangumi 归档目录，网络受限时也能返回真实资料
+- 自动追番：每天同步播出日程，自动计算下一集，并在首页或微信订阅消息中提醒
 
 ## 技术结构
 
@@ -37,6 +38,10 @@ tests/             小程序和前后端测试
 
 `cloudfunctions/bangumi` 自带 2026-11-24 的 Bangumi 动画归档索引，不依赖 `api.bgm.tv` 的实时连通性。默认查询归档；需要优先补充归档之外的新条目时，可以设置 `BANGUMI_LIVE_FALLBACK=true`，并通过 `BANGUMI_BASE_URL` 指向可访问的官方 API 或自建中转。
 
+播出日程来自 `bangumi-data`。仓库中的 GitHub Actions 每天北京时间 10:15 更新 `cloudfunctions/bangumi/data/schedule.json.br`；云函数会从 jsDelivr 读取最新日程并在内存中缓存，归档文件本身不需要频繁重新部署。
+
+追番进度保存在 `rizhi_entries`，不会因为公开资料更新而被覆盖。微信订阅消息需要另外创建模板并配置 `REMINDER_TEMPLATE_ID`，具体步骤见 [cloudfunctions/reminder/README.md](cloudfunctions/reminder/README.md)。
+
 ### Node.js 后端
 
 ```powershell
@@ -62,7 +67,7 @@ node tests/bangumi_archive_test.cjs
 
 ## 数据来源
 
-电影和剧集资料可通过 TMDB 官方 API 获取。番剧资料来自 [Bangumi 官方公开归档](https://github.com/bangumi/Archive)，并通过 [Bangumi-Archive-Excel](https://github.com/awujiana/Bangumi-Archive-Excel) 的 CC BY-SA 4.0 分片数据和 [时光番库](https://github.com/tuotuogehh/anime-archive) 的公共 API 快照补充简介与封面。Bangumi 归档索引位于 `cloudfunctions/bangumi/data/`，详细来源记录在其中的 `SOURCE.json`。使用时需遵守各平台条款并保留相应署名。仓库不包含任何 API Token、用户数据库或上传的私人附件。
+电影和剧集资料可通过 TMDB 官方 API 获取。番剧资料来自 [Bangumi 官方公开归档](https://github.com/bangumi/Archive)，并通过 [Bangumi-Archive-Excel](https://github.com/awujiana/Bangumi-Archive-Excel) 的 CC BY-SA 4.0 分片数据、[时光番库](https://github.com/tuotuogehh/anime-archive) 的公共 API 快照和 [bangumi-data](https://github.com/bangumi-data/bangumi-data) 的播出日程补充简介、封面与更新时间。Bangumi 归档索引位于 `cloudfunctions/bangumi/data/`，详细来源记录在其中的 `SOURCE.json`。使用时需遵守各平台条款并保留相应署名。仓库不包含任何 API Token、用户数据库或上传的私人附件。
 
 This product uses the TMDB API but is not endorsed or certified by TMDB.
 

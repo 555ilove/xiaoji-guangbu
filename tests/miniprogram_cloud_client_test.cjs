@@ -42,6 +42,20 @@ global.wx = {
         return;
       }
       if (options.name === 'bangumi') {
+        if (options.data.action === 'schedules') {
+          options.success({
+            result: {
+              ok: true,
+              items: options.data.ids.map(catalogId => ({
+                catalogId,
+                totalEpisodes: '24',
+                nextEpisode: '9',
+                nextAirAt: '2026-12-04T23:00'
+              }))
+            }
+          });
+          return;
+        }
         if (options.data.action === 'get') {
           options.success({
             result: {
@@ -139,6 +153,9 @@ global.wx = {
   const catalog = require('../miniprogram/utils/catalog');
   const catalogBangumiDetail = await catalog.detail('bangumi:anime:401');
   assert.equal(catalogBangumiDetail.title, '飙马野郎');
+  const schedules = await backend.catalogSchedules(['bangumi:anime:401', 'tmdb:movie:1']);
+  assert.equal(schedules.length, 1);
+  assert.equal(schedules[0].nextEpisode, '9');
 
   console.log('MINIPROGRAM CLOUD CLIENT PASS');
 })().catch(error => {

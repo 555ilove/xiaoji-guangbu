@@ -505,9 +505,12 @@ async function dispatch(action, openid, payload) {
     return { reminders };
   }
   if (action === 'subscription.set') {
+    const templateId = String(payload.templateId || '').slice(0, 200);
+    if (!templateId) throw new Error('订阅消息模板尚未配置');
     await db.collection(SUBSCRIPTIONS).add({
       data: {
         openid,
+        templateId,
         accepted: Boolean(payload.accepted),
         grantedAt: nowIso(),
         consumedAt: ''
@@ -516,8 +519,11 @@ async function dispatch(action, openid, payload) {
     return { accepted: Boolean(payload.accepted) };
   }
   if (action === 'subscription.status') {
+    const templateId = String(payload.templateId || '').slice(0, 200);
+    const query = { openid, accepted: true, consumedAt: '' };
+    if (templateId) query.templateId = templateId;
     const result = await db.collection(SUBSCRIPTIONS)
-      .where({ openid, accepted: true, consumedAt: '' })
+      .where(query)
       .count();
     return { pendingGrants: result.total };
   }

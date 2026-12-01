@@ -3,6 +3,7 @@ const { recordCover } = require('../../utils/cover');
 const { chromeMetrics } = require('../../utils/chrome');
 const store = require('../../utils/store');
 const format = require('../../utils/format');
+const backend = require('../../utils/backend');
 
 function entryMeta(entry) {
   if (entry.kind === 'ledger') return ledger.signedAmount(entry);
@@ -41,6 +42,7 @@ Page({
 
   onShow() {
     this.loadPage();
+    this.refreshFollowSchedules();
   },
 
   loadPage() {
@@ -77,6 +79,47 @@ Page({
         airText: format.airTimeText(watchAlert.nextAirAt)
       } : null
     });
+  },
+
+  async refreshFollowSchedules() {
+    if (!backend.enabled()) return;
+    const entries = store.getEntries();
+    const follows = entries.filter(entry => (
+      entry.kind === 'movie'
+      && ['在看', '追更中'].includes(format.normalizeStatus(entry.status))
+      && entry.catalog
+      && String(entry.catalog.catalogId || '').startsWith('bangumi:')
+    ));
+    if (!follows.length) return;
+    try {
+      const items = await backend.catalogSchedules(follows.map(entry => entry.catalog.catalogId));
+      if (!items.length) return;
+      const scheduleById = new Map(items.map(item => [item.catalogId, item]));
+      let changed = false;
+      for (const entry of entries) {
+        const schedule = scheduleById.get(entry.catalog && entry.catalog.catalogId);
+        if (!schedule) continue;
+        const nextEpisode = String(schedule.nextEpisode || '');
+        const nextAirAt = String(schedule.nextAirAt || '');
+        if (
+          entry.nextEpisode !== nextEpisode
+          || entry.nextAirAt !== nextAirAt
+          || entry.totalEpisodes !== String(schedule.totalEpisodes || '')
+        ) {
+          entry.nextEpisode = nextEpisode;
+          entry.nextAirAt = nextAirAt;
+          entry.totalEpisodes = String(schedule.totalEpisodes || entry.totalEpisodes || '');
+          entry.updatedAt = new Date().toISOString();
+          changed = true;
+        }
+      }
+      if (changed) {
+        store.saveEntries(entries);
+        this.loadPage();
+      }
+    } catch (error) {
+      console.warn('follow schedule refresh failed', error.message || error);
+    }
   },
 
   openModule(event) {

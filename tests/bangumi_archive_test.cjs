@@ -1,5 +1,6 @@
 const assert = require('node:assert/strict');
 
+process.env.BANGUMI_DISABLE_REMOTE_SCHEDULE = 'true';
 const bangumi = require('../cloudfunctions/bangumi');
 
 async function main() {
@@ -8,6 +9,8 @@ async function main() {
   assert.equal(status.source, 'bangumi-archive');
   assert.equal(status.recordCount, 31431);
   assert.equal(status.updatedAt, '2026-11-24');
+  assert.ok(status.scheduleCount > 8000);
+  assert.match(status.scheduleUpdatedAt, /^\d{4}-\d{2}-\d{2}T/);
 
   const search = await bangumi.main({ query: '飙马野郎' });
   assert.equal(search.ok, true);
@@ -21,6 +24,26 @@ async function main() {
   assert.match(search.items[0].coverUrl, /^https:\/\/wsrv\.nl\//);
   assert.match(decodeURIComponent(search.items[0].coverUrl), /lain\.bgm\.tv/);
   assert.equal(search.items[0].providerLabel, 'Bangumi');
+  assert.equal(search.items[0].nextAirAt, '');
+  assert.equal(search.items[1].totalEpisodes, '11');
+
+  const next = bangumi.__test.nextAiring(
+    [
+      'スティール・ボール・ラン ジョジョの奇妙な冒険 2nd & 3rd STAGE',
+      '飙马野郎 JOJO的奇妙冒险 第二&第三赛段',
+      '2026-09-24T16:00:00.000Z',
+      'R/2026-09-24T16:00:00.000Z/P7D',
+      '',
+      'web',
+      ''
+    ],
+    11,
+    Date.parse('2026-12-01T12:00:00.000Z')
+  );
+  assert.deepEqual(next, {
+    episode: '11',
+    airAt: '2026-12-04T00:00'
+  });
 
   const detail = await bangumi.main({
     action: 'get',

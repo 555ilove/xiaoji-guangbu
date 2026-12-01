@@ -1,0 +1,35 @@
+name: Update Bangumi schedule
+
+on:
+  schedule:
+    - cron: "15 2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: bangumi-schedule
+  cancel-in-progress: true
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Update schedule data
+        run: node scripts/update-bangumi-schedule.cjs
+      - name: Commit changes
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add cloudfunctions/bangumi/data/schedule.json.br
+          if git diff --cached --quiet; then
+            echo "Schedule is already current."
+            exit 0
+          fi
+          git commit -m "Update_Bangumi_airing_schedule"
+          git push
