@@ -130,7 +130,7 @@ button.module-card {
   background: linear-gradient(0deg,rgba(7,11,18,.96),rgba(7,11,18,.56) 49%,rgba(7,11,18,.09));
 }
 button.module-ledger {
-  background: linear-gradient(125deg,#344c46,#1a3630 62%,#213e38);
+  background: linear-gradient(125deg,#2c4b61,#172737 62%,#203545);
 }
 .wallet-mark {
   position: absolute;

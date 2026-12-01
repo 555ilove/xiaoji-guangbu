@@ -556,10 +556,10 @@
 
 .bill-detail {
   padding: 20px;
-  border: 1px solid rgba(163,210,180,.24);
+  border: 1px solid rgba(102,212,255,.2);
   border-radius: 12px;
-  background: linear-gradient(135deg,#243c32,#19241f);
+  background: linear-gradient(135deg,#243e50,#161f2b);
 }
-.bill-detail view { display: flex; align-items: center; gap: 8px; color: #b8d4c0; font-size: 13px; }
+.bill-detail view { display: flex; align-items: center; gap: 8px; color: #b8d8e7; font-size: 13px; }
 .bill-detail image { width: 22px; height: 22px; }
-.bill-value { display: block; margin-top: 12px; color: #e1f2e6; font-size: 32px; font-variant-numeric: tabular-nums; }
+.bill-value { display: block; margin-top: 12px; color: #edfaff; font-size: 32px; font-variant-numeric: tabular-nums; }

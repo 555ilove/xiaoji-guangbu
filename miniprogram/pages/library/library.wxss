@@ -216,22 +216,22 @@ button.entry-row {
 .ledger-summary {
   margin: 12px 0 18px;
   padding: 14px;
-  border: 1px solid rgba(172,213,186,.24);
+  border: 1px solid rgba(102,212,255,.2);
   border-radius: 12px;
-  background: linear-gradient(135deg,#213a31,#1a2624);
+  background: linear-gradient(135deg,#243e50,#161f2b);
 }
 .ledger-heading, .month-figures {
   display: flex;
   justify-content: space-between;
   gap: 8px;
 }
-.ledger-heading { align-items: center; color: #b9cfc0; font-size: 12px; }
-.month-select { padding: 7px 10px; color: #e5f3e8; border-radius: 7px; background: rgba(255,255,255,.07); }
+.ledger-heading { align-items: center; color: #b8d8e7; font-size: 12px; }
+.month-select { padding: 7px 10px; color: #e9f9ff; border-radius: 7px; background: rgba(255,255,255,.07); }
 .month-figures { margin-top: 15px; }
 .month-figures view { min-width: 0; flex: 1; }
-.month-figures text { display: block; color: #b8c6be; font-size: 12px; }
-.month-figures text:last-child { margin-top: 4px; font-size: 16px; font-weight: 600; color: #e7f2ea; overflow-wrap: anywhere; }
-.bill-thumb { padding: 6px; background: #243e33; }
+.month-figures text { display: block; color: #aebfca; font-size: 12px; }
+.month-figures text:last-child { margin-top: 4px; font-size: 16px; font-weight: 600; color: #edfaff; overflow-wrap: anywhere; }
+.bill-thumb { padding: 6px; background: #1d3446; }
 
 .bill-direction-filter {
   display: flex;
@@ -243,15 +243,15 @@ button.entry-row {
   min-height: 34px;
   margin: 0;
   padding: 0 14px;
-  border: 1px solid rgba(184,220,198,.14);
+  border: 1px solid rgba(102,212,255,.14);
   border-radius: 999px;
-  color: #9fb2a7;
+  color: #9db6c6;
   font-size: 12px;
 }
 .bill-direction-filter button.active {
-  border-color: rgba(202,236,215,.44);
-  background: rgba(202,236,215,.15);
-  color: #eff8f2;
+  border-color: rgba(102,212,255,.42);
+  background: rgba(102,212,255,.14);
+  color: #eefaff;
   font-weight: 650;
 }
 .ledger-breakdown {
@@ -259,13 +259,13 @@ button.entry-row {
   gap: 9px;
   margin-top: 15px;
   padding-top: 13px;
-  border-top: 1px solid rgba(192,222,203,.12);
+  border-top: 1px solid rgba(102,212,255,.12);
 }
 .breakdown-heading {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  color: #a9beb1;
+  color: #9fb9c8;
   font-size: 12px;
 }
 .breakdown-row {
@@ -273,7 +273,7 @@ button.entry-row {
   grid-template-columns: 64px minmax(0, 1fr) 78px;
   align-items: center;
   gap: 9px;
-  color: #c9d9cf;
+  color: #c7dce7;
   font-size: 12px;
 }
 .breakdown-row > text:last-child {
@@ -290,11 +290,11 @@ button.entry-row {
   height: 100%;
   min-width: 3px;
   border-radius: inherit;
-  background: linear-gradient(90deg,#75cf9c,#bfe8cf);
+  background: linear-gradient(90deg,#63cdf6,#c2f2ff);
 }
 .local-ledger-note {
   margin-top: 13px;
-  color: #82998b;
+  color: #819dab;
   font-size: 11px;
   text-align: right;
 }
