@@ -3,7 +3,7 @@
   <template is="journal-header" data="{{chrome, profile}}"/>
   <view class="library-head">
     <view>
-      <text class="library-title">资料库</text>
+      <text class="library-title">{{activeFilter === 'ledger' ? '日常账本' : '资料库'}}</text>
       <text class="library-count">{{activeFilterLabel}} · {{count}} 条记录</text>
     </view>
   </view>
@@ -25,7 +25,7 @@
       <input
         class="search-input"
         value="{{query}}"
-        placeholder="搜索标题、地点、动作或备注"
+        placeholder="{{activeFilter === 'ledger' ? '搜索分类或备注' : '搜索标题、地点、动作或备注'}}"
         confirm-type="search"
         bindinput="onSearch"
       />
@@ -38,11 +38,32 @@
       <picker mode="date" fields="month" value="{{billMonth}}" bindchange="chooseMonth"><view class="month-select">{{billMonth}}　⌄</view></picker>
       <text>月度收支 · 元</text>
     </view>
+    <view class="bill-direction-filter">
+      <button
+        wx:for="{{billDirections}}"
+        wx:key="id"
+        class="{{billDirection === item.id ? 'active' : ''}}"
+        data-id="{{item.id}}"
+        bindtap="chooseBillDirection"
+      >{{item.label}}</button>
+    </view>
     <view class="month-figures">
       <view><text>支出</text><text>{{monthTotals.expense}}</text></view>
       <view><text>收入</text><text>{{monthTotals.income}}</text></view>
       <view><text>结余</text><text>{{monthTotals.balance}}</text></view>
     </view>
+    <view wx:if="{{ledgerCategories.length}}" class="ledger-breakdown">
+      <view class="breakdown-heading">
+        <text>{{ledgerCategoryTitle}}</text>
+        <text>共 {{monthSummary.count}} 笔</text>
+      </view>
+      <view wx:for="{{ledgerCategories}}" wx:key="category" class="breakdown-row">
+        <text>{{item.category}}</text>
+        <view class="breakdown-track"><view style="width: {{item.percent}}%"></view></view>
+        <text>¥{{item.amount}}</text>
+      </view>
+    </view>
+    <view class="local-ledger-note">仅保存在当前设备，不上传服务器</view>
   </view>
   <view wx:else class="library-stats">
     <text class="glass-chip">共 {{stats.total || 0}} 篇</text>

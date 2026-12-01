@@ -156,6 +156,7 @@ async function syncNow() {
     before = { entries: [] };
   } else {
     for (const deletion of queue.deletes) {
+      if (deletion.kind === 'ledger') continue;
       const remote = (before.entries || []).find(item => (
         item.id === deletion.serverId
         || item.clientRef === deletion.clientRef
@@ -172,7 +173,7 @@ async function syncNow() {
 
   let uploaded = 0;
   for (const entry of localEntries) {
-    if (entry.sample) continue;
+    if (entry.sample || entry.kind === 'ledger') continue;
     const ref = entry.clientRef || entry.id;
     const remote = remoteByRef.get(ref)
       || (entry.serverId ? (before.entries || []).find(item => item.id === entry.serverId) : null);
@@ -187,7 +188,7 @@ async function syncNow() {
   const deleted = await backend.deletedEntries();
   const localByRef = new Map(
     localEntries
-      .filter(entry => !entry.sample)
+      .filter(entry => !entry.sample && entry.kind !== 'ledger')
       .map(entry => [entry.clientRef || entry.id, entry])
   );
   const deletedRefs = new Set(
@@ -195,7 +196,7 @@ async function syncNow() {
   );
 
   for (const remote of active.entries || []) {
-    if (remote.user === false) continue;
+    if (remote.user === false || remote.kind === 'ledger') continue;
     const ref = remote.clientRef || remote.id;
     if (deletedRefs.has(ref)) continue;
     const previous = localByRef.get(ref);
@@ -204,6 +205,7 @@ async function syncNow() {
   }
 
   for (const remote of deleted.entries || []) {
+    if (remote.kind === 'ledger') continue;
     const ref = remote.clientRef || remote.id;
     const previous = localByRef.get(ref);
     if (previous && updatedTime(previous) > updatedTime(remote)) continue;
@@ -217,7 +219,8 @@ async function syncNow() {
         .map(entry => [entry.clientRef || entry.id, entry])
     ).values()
   ];
-  store.replaceAll([...samples, ...localByRef.values()]);
+  const localLedgers = localEntries.filter(entry => entry.kind === 'ledger');
+  store.replaceAll([...samples, ...localLedgers, ...localByRef.values()]);
   store.clearSyncQueue();
   store.saveProfile({
     ...profile,

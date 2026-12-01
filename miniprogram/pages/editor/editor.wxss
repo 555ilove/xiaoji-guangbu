@@ -1252,6 +1252,57 @@ button.save-button {
   font-variant-numeric: tabular-nums;
 }
 .bill-categories { margin-top: 7px; }
+.bill-quick {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 4px 0 16px;
+}
+.bill-quick > text {
+  width: 100%;
+  color: #8fa39a;
+  font-size: 12px;
+}
+.bill-quick button {
+  width: auto;
+  min-height: 34px;
+  margin: 0;
+  padding: 0 12px;
+  border: 1px solid rgba(181, 220, 195, .16);
+  border-radius: 999px;
+  background: rgba(255,255,255,.035);
+  color: #c6d8ce;
+  font-size: 12px;
+}
+.bill-quick button.current {
+  border-color: rgba(177, 216, 190, .52);
+  background: rgba(177, 216, 190, .16);
+  color: #eff8f2;
+}
+.bill-categories .custom-category {
+  border-style: dashed;
+  color: #a9d7bb;
+}
+.local-only-note {
+  display: grid;
+  gap: 3px;
+  margin-top: 16px;
+  padding: 11px 12px;
+  border: 1px solid rgba(175, 214, 189, .14);
+  border-radius: 10px;
+  background: rgba(173, 216, 190, .045);
+}
+.local-only-note text:first-child {
+  color: #cce6d6;
+  font-size: 12px;
+  font-weight: 650;
+}
+.local-only-note text:last-child {
+  color: #91a69a;
+  font-size: 11.5px;
+  line-height: 1.45;
+}
 
 /* Movie editor mobile readability */
 .movie-search-shell {

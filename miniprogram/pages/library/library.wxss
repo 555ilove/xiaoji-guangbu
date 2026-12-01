@@ -232,3 +232,69 @@ button.entry-row {
 .month-figures text { display: block; color: #b8c6be; font-size: 12px; }
 .month-figures text:last-child { margin-top: 4px; font-size: 16px; font-weight: 600; color: #e7f2ea; overflow-wrap: anywhere; }
 .bill-thumb { padding: 6px; background: #243e33; }
+
+.bill-direction-filter {
+  display: flex;
+  gap: 7px;
+  margin-top: 13px;
+}
+.bill-direction-filter button {
+  width: auto;
+  min-height: 34px;
+  margin: 0;
+  padding: 0 14px;
+  border: 1px solid rgba(184,220,198,.14);
+  border-radius: 999px;
+  color: #9fb2a7;
+  font-size: 12px;
+}
+.bill-direction-filter button.active {
+  border-color: rgba(202,236,215,.44);
+  background: rgba(202,236,215,.15);
+  color: #eff8f2;
+  font-weight: 650;
+}
+.ledger-breakdown {
+  display: grid;
+  gap: 9px;
+  margin-top: 15px;
+  padding-top: 13px;
+  border-top: 1px solid rgba(192,222,203,.12);
+}
+.breakdown-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: #a9beb1;
+  font-size: 12px;
+}
+.breakdown-row {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr) 78px;
+  align-items: center;
+  gap: 9px;
+  color: #c9d9cf;
+  font-size: 12px;
+}
+.breakdown-row > text:last-child {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.breakdown-track {
+  height: 5px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(255,255,255,.07);
+}
+.breakdown-track view {
+  height: 100%;
+  min-width: 3px;
+  border-radius: inherit;
+  background: linear-gradient(90deg,#75cf9c,#bfe8cf);
+}
+.local-ledger-note {
+  margin-top: 13px;
+  color: #82998b;
+  font-size: 11px;
+  text-align: right;
+}

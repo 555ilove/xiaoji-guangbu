@@ -57,7 +57,7 @@
       </view>
       <text class="chevron">›</text>
     </button>
-    <view class="backup-warning">剪贴板备份不包含照片和视频文件；启用云端同步后会补齐附件迁移。</view>
+    <view class="backup-warning">剪贴板备份包含本机账目。云端同步只合并手记和偏好，不会上传账本数据。</view>
   </view>
 
   <view class="section-title">
@@ -87,7 +87,7 @@
 
   <view class="privacy-note">
     <text>隐私说明</text>
-    <text>记录默认保存在当前微信设备。只有配置后端地址并主动同步后，数据才会离开设备。</text>
+    <text>日常账本始终保存在当前设备，不参与云端同步。其他手记仅在主动同步时上传。</text>
   </view>
 
 

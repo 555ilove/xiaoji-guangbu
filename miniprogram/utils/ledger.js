@@ -3,6 +3,36 @@ const categories = {
   income: ['工资', '奖金', '兼职', '退款', '礼金', '其他']
 };
 
+const CUSTOM_CATEGORY_KEY = 'rizhi_ledger_custom_categories_v1';
+
+function customCategories() {
+  const saved = wx.getStorageSync(CUSTOM_CATEGORY_KEY);
+  return saved && typeof saved === 'object'
+    ? {
+        expense: Array.isArray(saved.expense) ? saved.expense : [],
+        income: Array.isArray(saved.income) ? saved.income : []
+      }
+    : { expense: [], income: [] };
+}
+
+function categoriesFor(direction) {
+  const key = direction === 'income' ? 'income' : 'expense';
+  const custom = customCategories()[key];
+  return [...new Set([...categories[key], ...custom])];
+}
+
+function addCategory(direction, value) {
+  const key = direction === 'income' ? 'income' : 'expense';
+  const name = String(value || '').trim().slice(0, 10);
+  if (!name) throw new Error('请输入分类名称');
+  const current = customCategories();
+  if (![...categories[key], ...current[key]].includes(name)) {
+    current[key].push(name);
+    wx.setStorageSync(CUSTOM_CATEGORY_KEY, current);
+  }
+  return categoriesFor(key);
+}
+
 function parseAmount(value) {
   const input = String(value).trim();
   if (!/^\d{1,9}(?:\.\d{1,2})?$/.test(input)) throw new Error('请输入正数金额，最多两位小数');
@@ -35,4 +65,55 @@ function monthTotals(entries, month) {
   return { income: money(income), expense: money(expense), balance: money(income - expense) };
 }
 
-module.exports = { categories, parseAmount, money, directionName, signedAmount, monthTotals };
+function monthSummary(entries, month) {
+  const totals = { incomeCents: 0, expenseCents: 0 };
+  const incomeMap = new Map();
+  const expenseMap = new Map();
+  let count = 0;
+  for (const entry of entries) {
+    if (
+      entry.kind !== 'ledger'
+      || String(entry.date || '').slice(0, 7) !== month
+      || !Number.isSafeInteger(entry.amountCents)
+      || entry.amountCents <= 0
+    ) continue;
+    count += 1;
+    const income = entry.direction === 'income';
+    const direction = income ? 'incomeCents' : 'expenseCents';
+    const categoryMap = income ? incomeMap : expenseMap;
+    const category = String(entry.category || '其他');
+    totals[direction] += entry.amountCents;
+    categoryMap.set(category, (categoryMap.get(category) || 0) + entry.amountCents);
+  }
+  const categoriesForDirection = (map, total) => [...map.entries()]
+    .map(([category, cents]) => ({
+      category,
+      cents,
+      amount: money(cents),
+      percent: total ? Math.max(1, Math.round(cents / total * 100)) : 0
+    }))
+    .sort((left, right) => right.cents - left.cents);
+  return {
+    count,
+    incomeCents: totals.incomeCents,
+    expenseCents: totals.expenseCents,
+    balanceCents: totals.incomeCents - totals.expenseCents,
+    income: money(totals.incomeCents),
+    expense: money(totals.expenseCents),
+    balance: money(totals.incomeCents - totals.expenseCents),
+    incomeCategories: categoriesForDirection(incomeMap, totals.incomeCents),
+    expenseCategories: categoriesForDirection(expenseMap, totals.expenseCents)
+  };
+}
+
+module.exports = {
+  categories,
+  categoriesFor,
+  addCategory,
+  parseAmount,
+  money,
+  directionName,
+  signedAmount,
+  monthTotals,
+  monthSummary
+};

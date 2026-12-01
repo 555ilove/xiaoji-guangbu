@@ -137,7 +137,8 @@ Page({
     time: '',
     note: '',
     bill: { direction: 'expense', amount: '', category: '餐饮' },
-    billCategories: ledger.categories.expense,
+    billCategories: ledger.categoriesFor('expense'),
+    billQuickAmounts: ['10', '20', '30', '50', '100'],
     moment: defaultMoment(),
     movie: defaultMovie(),
     gym: defaultGym(),
@@ -197,7 +198,7 @@ Page({
       };
     } else if (entry.kind === 'ledger') {
       base.bill = { direction: entry.direction, amount: ledger.money(entry.amountCents), category: entry.category };
-      base.billCategories = ledger.categories[entry.direction];
+      base.billCategories = ledger.categoriesFor(entry.direction);
     } else {
       base.gym = {
         ...defaultGym(),
@@ -246,12 +247,38 @@ Page({
   chooseDirection(event) {
     const direction = event.currentTarget.dataset.direction;
     if (direction === this.data.bill.direction) return;
-    const categories = ledger.categories[direction];
+    const categories = ledger.categoriesFor(direction);
     this.setData({ 'bill.direction': direction, 'bill.category': categories[0], billCategories: categories });
   },
 
   chooseBillCategory(event) {
     this.setData({ 'bill.category': event.currentTarget.dataset.category });
+  },
+
+  chooseBillAmount(event) {
+    this.setData({ 'bill.amount': event.currentTarget.dataset.amount });
+  },
+
+  addBillCategory() {
+    const direction = this.data.bill.direction;
+    wx.showModal({
+      title: direction === 'income' ? '新增收入分类' : '新增支出分类',
+      editable: true,
+      placeholderText: '例如：宠物、房租、副业',
+      confirmText: '添加',
+      success: result => {
+        if (!result.confirm || !result.content) return;
+        try {
+          const categories = ledger.addCategory(direction, result.content);
+          this.setData({
+            billCategories: categories,
+            'bill.category': String(result.content).trim().slice(0, 10)
+          });
+        } catch (error) {
+          wx.showToast({ title: error.message || '无法添加分类', icon: 'none' });
+        }
+      }
+    });
   },
 
   onCommonInput(event) {
@@ -664,7 +691,13 @@ Page({
         });
       } else if (this.data.type === 'ledger') {
         const { direction, category, amount } = this.data.bill;
-        Object.assign(entry, { title: category, category, direction, amountCents: ledger.parseAmount(amount) });
+        Object.assign(entry, {
+          title: category,
+          category,
+          direction,
+          amountCents: ledger.parseAmount(amount),
+          localOnly: true
+        });
       } else {
         const gym = this.data.gym;
         const exercises = gym.mode === '逐组记录'

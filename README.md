@@ -7,7 +7,7 @@
 - 生活瞬间：图文记录、心情、地点、同行者、标签和珍藏状态
 - 观影手记：电影、剧集、番剧、观看状态、评分、进度和追更提醒
 - 训练日志：力量训练逐组记录、有氧记录、容量和估算 1RM
-- 日常账本：收入、支出、分类和月度汇总
+- 日常账本：收入、支出、快捷金额、自定义分类、月度汇总和分类占比，数据只保存在本机
 - 数据概览：阶段统计、备份、导入和云端同步
 - 影视搜索：支持 TMDB 官方 API；番剧另有 31,431 条 Bangumi 归档目录，网络受限时也能返回真实资料
 - 自动追番：每天同步播出日程，自动计算下一集，并在首页或微信订阅消息中提醒
@@ -38,7 +38,9 @@ tests/             小程序和前后端测试
 
 `cloudfunctions/bangumi` 自带 2026-11-24 的 Bangumi 动画归档索引，不依赖 `api.bgm.tv` 的实时连通性。默认查询归档；需要优先补充归档之外的新条目时，可以设置 `BANGUMI_LIVE_FALLBACK=true`，并通过 `BANGUMI_BASE_URL` 指向可访问的官方 API 或自建中转。
 
-播出日程来自 `bangumi-data`。仓库中的 GitHub Actions 每天北京时间 10:15 更新 `cloudfunctions/bangumi/data/schedule.json.br`；云函数会从 jsDelivr 读取最新日程并在内存中缓存，归档文件本身不需要频繁重新部署。
+日常账本不参与云端同步。`miniprogram/utils/sync.js` 会跳过所有 `ledger` 记录，账目删除也不会写入同步队列。其他手记主动同步时，本机账目仍保留在当前设备的本地存储中。
+
+播出日程来自 `bangumi-data`。仓库中的 GitHub Actions 每天北京时间 10:15 更新 `cloudfunctions/bangumi/data/schedule.json.br`；云函数定时任务随后把最新日程缓存到云数据库，普通搜索请求不会等待远程下载。
 
 追番进度保存在 `rizhi_entries`，不会因为公开资料更新而被覆盖。微信订阅消息需要另外创建模板并配置 `REMINDER_TEMPLATE_ID`，具体步骤见 [cloudfunctions/reminder/README.md](cloudfunctions/reminder/README.md)。
 

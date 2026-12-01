@@ -137,11 +137,11 @@ async function main() {
     assert.equal(login.user.planet, 'saturn');
 
     const first = await sync.syncNow();
-    assert.equal(first.uploaded, 2);
+    assert.equal(first.uploaded, 1);
     assert.equal(store.getEntries().length, 8);
     assert.equal(store.getEntries().filter(entry => entry.sample).length, 6);
     const localBill = store.getEntries().find(entry => entry.kind === 'ledger');
-    assert.ok(localBill.serverId);
+    assert.equal(localBill.serverId, undefined);
     assert.equal(localBill.amountCents, 2800);
     const localMoment = store.getEntries().find(entry => entry.clientRef === 'local_moment_sync');
     assert.ok(localMoment.attachments[0].mediaId);
@@ -150,21 +150,15 @@ async function main() {
     const second = await sync.syncNow();
     assert.equal(second.uploaded, 0);
     const remote = await backend.entries({ kind: 'ledger' });
-    assert.equal(remote.entries.length, 1);
+    assert.equal(remote.entries.length, 0);
 
-    await backend.updateEntry(localBill.serverId, {
-      amountCents: 3200,
-      direction: 'expense',
-      category: '餐饮',
-      updatedAt: new Date(Date.now() + 1000).toISOString()
-    });
     store.upsertEntry({
       ...localBill,
       amountCents: 3200,
       updatedAt: new Date(Date.now() + 2000).toISOString()
     });
     const third = await sync.syncNow();
-    assert.equal(third.uploaded, 1);
+    assert.equal(third.uploaded, 0);
     assert.equal(store.getEntries().find(entry => entry.kind === 'ledger').amountCents, 3200);
 
     console.log('MINIPROGRAM BACKEND SYNC PASS');

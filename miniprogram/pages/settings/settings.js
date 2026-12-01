@@ -16,7 +16,7 @@ Page({
     apiEnabled: backend.enabled(),
     syncing: false,
     syncedAt: '',
-    syncCopy: '合并记录和偏好，附件会上传到私人存储'
+    syncCopy: '手记和偏好可同步，账本始终只保存在本机'
   },
 
   onShow() {

@@ -16,6 +16,11 @@ const moods = [
 ];
 
 const watchStatuses = ['想看', '待看', '追更中', '已看完', '重看', '搁置'];
+const billDirections = [
+  { id: 'all', label: '全部' },
+  { id: 'expense', label: '支出' },
+  { id: 'income', label: '收入' }
+];
 function entryMeta(entry) {
   if (entry.kind === 'ledger') return ledger.signedAmount(entry) + ' · ' + ledger.directionName(entry.direction);
   if (entry.kind === 'moment') {
@@ -37,8 +42,13 @@ Page({
     activeFilterLabel: '全部',
     moods,
     watchStatuses,
+    billDirections,
+    billDirection: 'all',
     billMonth: '',
     monthTotals: null,
+    monthSummary: null,
+    ledgerCategoryTitle: '支出分类',
+    ledgerCategories: [],
     subFilter: 'all',
     query: '',
     groups: [],
@@ -65,9 +75,11 @@ Page({
     const query = this.data.query.trim().toLowerCase();
     const activeFilter = this.data.activeFilter;
     const subFilter = this.data.subFilter;
+    const billDirection = this.data.billDirection;
     const month = this.data.billMonth || format.dateString().slice(0, 7);
     const visible = entries.filter(entry => {
       if (activeFilter === 'ledger' && String(entry.date).slice(0, 7) !== month) return false;
+      if (activeFilter === 'ledger' && billDirection !== 'all' && entry.direction !== billDirection) return false;
       if (activeFilter !== 'all' && entry.kind !== activeFilter) return false;
       if ((activeFilter === 'movie' || activeFilter === 'all') && subFilter !== 'all' && (entry.kind !== 'movie' || format.normalizeStatus(entry.status) !== subFilter)) return false;
       if (activeFilter === 'moment' && subFilter !== 'all' && entry.mood !== subFilter) return false;
@@ -86,6 +98,11 @@ Page({
         tagText
       ].some(value => String(value || '').toLowerCase().includes(query));
     });
+    const monthSummary = ledger.monthSummary(entries, month);
+    const ledgerCategoryTitle = billDirection === 'income' ? '收入分类' : '支出分类';
+    const ledgerCategories = billDirection === 'income'
+      ? monthSummary.incomeCategories
+      : monthSummary.expenseCategories;
     const groups = [];
     for (const entry of visible) {
       let group = groups.find(item => item.date === entry.date);
@@ -105,7 +122,12 @@ Page({
     this.setData({
       groups,
       billMonth: month,
-      monthTotals: activeFilter === 'ledger' ? ledger.monthTotals(entries, month) : null,
+      monthTotals: activeFilter === 'ledger'
+        ? { income: monthSummary.income, expense: monthSummary.expense, balance: monthSummary.balance }
+        : null,
+      monthSummary: activeFilter === 'ledger' ? monthSummary : null,
+      ledgerCategoryTitle,
+      ledgerCategories: activeFilter === 'ledger' ? ledgerCategories.slice(0, 6) : [],
       statusChoices: watchStatuses.map(label => ({ label, count: entries.filter(item => item.kind === 'movie' && format.normalizeStatus(item.status) === label).length })).filter(item => item.count || activeFilter === 'movie'),
       count: visible.length,
       stats: store.stats(),
@@ -121,8 +143,13 @@ Page({
     const activeFilter = event.currentTarget.dataset.id;
     this.setData({
       activeFilter,
-      subFilter: 'all'
+      subFilter: 'all',
+      billDirection: 'all'
     }, () => this.refresh());
+  },
+
+  chooseBillDirection(event) {
+    this.setData({ billDirection: event.currentTarget.dataset.id }, () => this.refresh());
   },
 
   chooseSubFilter(event) {
