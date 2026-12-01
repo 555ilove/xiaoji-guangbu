@@ -39,13 +39,24 @@
       </button>
     </view>
 
-    <button wx:if="{{watchAlert}}" class="journal-row reminder-row" data-id="{{watchAlert.id}}" bindtap="openDetail">
-      <view class="row-copy">
-        <text class="reminder-time">追更提醒　·　{{watchAlert.airText}}</text>
-        <text class="row-title">{{watchAlert.title}} · {{watchAlert.nextEpisodeLabel}}</text>
+    <view wx:if="{{watchAlerts.length}}" class="reminder-section">
+      <view class="shelf-heading">追番日程</view>
+      <view class="reminder-list">
+        <button
+          wx:for="{{watchAlerts}}"
+          wx:key="id"
+          class="journal-row reminder-row"
+          data-id="{{item.id}}"
+          bindtap="openDetail"
+        >
+          <view class="row-copy">
+            <text class="reminder-time">{{item.airText}}　·　{{item.nextEpisodeLabel}}</text>
+            <text class="row-title">{{item.title}}</text>
+          </view>
+          <view class="row-arrow"></view>
+        </button>
       </view>
-      <view class="row-arrow"></view>
-    </button>
+    </view>
 
   </view>
   <bottom-nav active="home"></bottom-nav>

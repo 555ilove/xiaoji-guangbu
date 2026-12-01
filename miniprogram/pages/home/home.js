@@ -37,7 +37,8 @@ Page({
     profile: { name: '旅人' },
     modules: [],
     feature: null,
-    watchAlert: null
+    watchAlert: null,
+    watchAlerts: []
   },
 
   onShow() {
@@ -61,23 +62,36 @@ Page({
       };
     });
     const thresholds = Date.now() + 7 * 24 * 60 * 60 * 1000;
-    const watchAlert = entries
+    const seenFollows = new Set();
+    const watchAlerts = entries
       .filter(entry => entry.kind === 'movie' && entry.reminder && entry.nextAirAt)
       .filter(entry => ['在看', '追更中'].includes(entry.status))
-      .sort((a, b) => a.nextAirAt.localeCompare(b.nextAirAt))
-      .find(entry => {
+      .sort((a, b) => (
+        Number(Boolean(a.sample)) - Number(Boolean(b.sample))
+        || a.nextAirAt.localeCompare(b.nextAirAt)
+      ))
+      .filter(entry => {
         const time = new Date(entry.nextAirAt.replace(/-/g, '/').replace('T', ' ')).getTime();
         return time >= Date.now() - 12 * 60 * 60 * 1000 && time <= thresholds;
-      });
+      })
+      .filter(entry => {
+        const key = String(entry.title || '').trim().toLowerCase();
+        if (!key || seenFollows.has(key)) return false;
+        seenFollows.add(key);
+        return true;
+      })
+      .slice(0, 4)
+      .map(entry => ({
+        ...decorate(entry),
+        nextEpisodeLabel: entry.nextEpisode ? `第 ${entry.nextEpisode} 集` : '下一集',
+        airText: format.airTimeText(entry.nextAirAt)
+      }));
     this.setData({
       profile: { ...profile, avatar: String(profile.name || '旅人').slice(0, 1) },
       modules,
       feature,
-      watchAlert: watchAlert ? {
-        ...decorate(watchAlert),
-        nextEpisodeLabel: watchAlert.nextEpisode ? `第 ${watchAlert.nextEpisode} 集` : '下一集',
-        airText: format.airTimeText(watchAlert.nextAirAt)
-      } : null
+      watchAlert: watchAlerts[0] || null,
+      watchAlerts
     });
   },
 

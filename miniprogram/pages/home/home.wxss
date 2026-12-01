@@ -162,6 +162,24 @@ button.module-ledger {
   white-space: nowrap;
 }
 
+.reminder-section {
+  margin: 2px 0 8px;
+}
+.reminder-section .shelf-heading {
+  padding-top: 4px;
+}
+.reminder-list {
+  overflow: hidden;
+  border-radius: 12px;
+  background: rgba(19, 27, 38, .88);
+}
+.reminder-list button.journal-row {
+  padding-right: 14px;
+  padding-left: 14px;
+}
+.reminder-list button.journal-row:first-child {
+  border-top: 0;
+}
 button.journal-row {
   width: 100%;
   padding: 13px 0;
