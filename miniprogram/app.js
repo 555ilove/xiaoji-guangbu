@@ -1,5 +1,6 @@
 const config = require('./config');
 const sync = require('./utils/sync');
+const ledgerJobs = require('./utils/ledgerJobs');
 
 App({
   onLaunch() {
@@ -12,6 +13,7 @@ App({
   },
 
   onShow() {
+    ledgerJobs.materializeRecurring();
     sync.autoSync();
   },
 

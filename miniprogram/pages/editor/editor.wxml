@@ -37,6 +37,17 @@
         <button wx:for="{{billCategories}}" wx:key="*this" class="{{item === bill.category ? 'current' : ''}}" data-category="{{item}}" bindtap="chooseBillCategory">{{item}}</button>
         <button class="custom-category" bindtap="addBillCategory">＋ 自定义</button>
       </view>
+      <view class="bill-recurring">
+        <button class="recurring-toggle {{bill.recurring ? 'active' : ''}}" bindtap="toggleBillRecurring">
+          <view class="switch"><view></view></view>
+          <text>每月固定账目</text>
+        </button>
+        <view wx:if="{{bill.recurring}}" class="recurring-day">
+          <text>每月</text>
+          <input type="number" maxlength="2" value="{{bill.recurringDay}}" data-field="bill.recurringDay" bindinput="onCommonInput" />
+          <text>日自动记入</text>
+        </view>
+      </view>
       <view class="local-only-note"><text>私人账本</text><text>账目保存到云端，仅当前微信用户可访问</text></view>
     </view>
     <view wx:else class="field">

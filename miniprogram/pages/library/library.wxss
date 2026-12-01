@@ -96,6 +96,27 @@ button.filter-chip {
   font-size:14px;
 }
 
+.time-scope-row {
+  display:flex;
+  gap:7px;
+  margin:0 0 12px;
+}
+.time-scope-row button {
+  width:auto;
+  min-height:32px;
+  margin:0;
+  padding:0 11px;
+  border:1px solid rgba(255,255,255,.1);
+  border-radius:999px;
+  color:#91a7b5;
+  font-size:11px;
+}
+.time-scope-row button.active {
+  border-color:rgba(102,212,255,.34);
+  background:rgba(102,212,255,.11);
+  color:#d9f6ff;
+}
+
 button.clear-search {
   width:26px;
   height:26px;
@@ -346,6 +367,34 @@ button.entry-row {
 }
 .budget-track.over view {
   background: linear-gradient(90deg,#e28989,#ffc8a7);
+}
+.recurring-list {
+  display: grid;
+  gap: 6px;
+  margin-top: 13px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(102,212,255,.11);
+}
+.recurring-list-head,
+.recurring-rule {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #8fa7b4;
+  font-size: 11px;
+}
+.recurring-list-head {
+  justify-content: space-between;
+  margin-bottom: 2px;
+  color: #b8cdd7;
+}
+.recurring-rule text:nth-child(2) {
+  flex: 1;
+  color: #d3e5ed;
+}
+.recurring-rule text:last-child {
+  color: #a9dff1;
+  font-variant-numeric: tabular-nums;
 }
 
 .activity-summary,

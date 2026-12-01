@@ -152,7 +152,13 @@ Page({
     date: '',
     time: '',
     note: '',
-    bill: { direction: 'expense', amount: '', category: '餐饮' },
+    bill: {
+      direction: 'expense',
+      amount: '',
+      category: '餐饮',
+      recurring: false,
+      recurringDay: String(new Date().getDate())
+    },
     billCategories: ledger.categoriesFor('expense'),
     billQuickAmounts: ['10', '20', '30', '50', '100'],
     moment: defaultMoment(),
@@ -219,7 +225,13 @@ Page({
         canFollow: ['剧集', '番剧'].includes(entry.format) && format.normalizeStatus(entry.status) === '追更中'
       };
     } else if (entry.kind === 'ledger') {
-      base.bill = { direction: entry.direction, amount: ledger.money(entry.amountCents), category: entry.category };
+      base.bill = {
+        direction: entry.direction,
+        amount: ledger.money(entry.amountCents),
+        category: entry.category,
+        recurring: Boolean(entry.recurringId),
+        recurringDay: String(entry.recurringDay || Number(String(entry.date || '').slice(8, 10)) || 1)
+      };
       base.billCategories = ledger.categoriesFor(entry.direction);
     } else {
       base.gym = {
@@ -283,6 +295,10 @@ Page({
 
   chooseBillAmount(event) {
     this.setData({ 'bill.amount': event.currentTarget.dataset.amount });
+  },
+
+  toggleBillRecurring() {
+    this.setData({ 'bill.recurring': !this.data.bill.recurring });
   },
 
   addBillCategory() {
@@ -878,14 +894,30 @@ Page({
           stars: Number(movie.stars) || 0
         });
       } else if (this.data.type === 'ledger') {
-        const { direction, category, amount } = this.data.bill;
+        const {
+          direction,
+          category,
+          amount,
+          recurring,
+          recurringDay
+        } = this.data.bill;
+        const recurringId = recurring
+          ? (existing && existing.recurringId) || store.createId('recurring')
+          : '';
         Object.assign(entry, {
           title: category,
           category,
           direction,
           amountCents: ledger.parseAmount(amount),
-          localOnly: true
+          recurringId,
+          recurringDay: recurring ? String(recurringDay || 1) : '',
+          localOnly: false
         });
+        if (recurring) {
+          ledger.saveRecurringRule(entry);
+        } else if (existing && existing.recurringId) {
+          ledger.removeRecurringRule(existing.recurringId);
+        }
       } else {
         const gym = this.data.gym;
         const exercises = gym.mode === '逐组记录'

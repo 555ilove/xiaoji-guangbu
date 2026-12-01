@@ -69,4 +69,12 @@ assert.equal(report.highlights.favoriteMoment.id, 'moment_1');
 assert.equal(report.highlights.latestWorkout.id, 'gym_1');
 assert.equal(report.highlights.follow.id, 'movie_1');
 
+const annual = review.buildAnnualReview(entries, new Date('2026-12-01T20:00:00+08:00'));
+assert.equal(annual.mode, 'year');
+assert.equal(annual.title, '2026 年');
+assert.equal(annual.trends.length, 12);
+assert.equal(annual.totals.moments, 1);
+assert.equal(annual.totals.workouts, 1);
+assert.equal(annual.totals.expense, '35.60');
+
 console.log('WEEKLY REVIEW PASS');

@@ -22,6 +22,11 @@ const billDirections = [
   { id: 'expense', label: '支出' },
   { id: 'income', label: '收入' }
 ];
+const timeScopes = [
+  { id: 'all', label: '全部时间' },
+  { id: 'week', label: '近 7 天' },
+  { id: 'month', label: '本月' }
+];
 function entryMeta(entry) {
   if (entry.kind === 'ledger') return ledger.signedAmount(entry) + ' · ' + ledger.directionName(entry.direction);
   if (entry.kind === 'moment') {
@@ -52,10 +57,13 @@ Page({
     watchStatuses,
     billDirections,
     billDirection: 'all',
+    timeScopes,
+    timeScope: 'all',
     billMonth: '',
     monthTotals: null,
     monthSummary: null,
     monthBudget: null,
+    recurringRules: [],
     ledgerCategoryTitle: '支出分类',
     ledgerCategories: [],
     gymSummary: null,
@@ -87,8 +95,15 @@ Page({
     const activeFilter = this.data.activeFilter;
     const subFilter = this.data.subFilter;
     const billDirection = this.data.billDirection;
+    const timeScope = this.data.timeScope;
     const month = this.data.billMonth || format.dateString().slice(0, 7);
+    const today = new Date();
+    const weekStart = new Date(today.getFullYear(), today.getMonth(), today.getDate() - 6);
+    const weekFrom = format.dateString(weekStart);
+    const currentMonth = format.dateString(today).slice(0, 7);
     const visible = entries.filter(entry => {
+      if (timeScope === 'week' && entry.date < weekFrom) return false;
+      if (timeScope === 'month' && String(entry.date || '').slice(0, 7) !== currentMonth) return false;
       if (activeFilter === 'ledger' && String(entry.date).slice(0, 7) !== month) return false;
       if (activeFilter === 'ledger' && billDirection !== 'all' && entry.direction !== billDirection) return false;
       if (activeFilter !== 'all' && entry.kind !== activeFilter) return false;
@@ -120,7 +135,6 @@ Page({
     const ledgerCategories = billDirection === 'income'
       ? monthSummary.incomeCategories
       : monthSummary.expenseCategories;
-    const currentMonth = format.dateString().slice(0, 7);
     const momentEntries = entries.filter(entry => (
       entry.kind === 'moment'
       && String(entry.date || '').slice(0, 7) === currentMonth
@@ -151,6 +165,12 @@ Page({
       monthBudget: activeFilter === 'ledger'
         ? ledger.budgetFor(month, monthSummary.expenseCents)
         : null,
+      recurringRules: activeFilter === 'ledger'
+        ? ledger.recurringRules().map(rule => ({
+            ...rule,
+            amount: ledger.money(rule.amountCents)
+          }))
+        : [],
       ledgerCategoryTitle,
       ledgerCategories: activeFilter === 'ledger' ? ledgerCategories.slice(0, 6) : [],
       gymSummary: activeFilter === 'gym' ? training.weeklySummary(entries) : null,
@@ -176,12 +196,17 @@ Page({
     this.setData({
       activeFilter,
       subFilter: 'all',
-      billDirection: 'all'
+      billDirection: 'all',
+      timeScope: 'all'
     }, () => this.refresh());
   },
 
   chooseBillDirection(event) {
     this.setData({ billDirection: event.currentTarget.dataset.id }, () => this.refresh());
+  },
+
+  chooseTimeScope(event) {
+    this.setData({ timeScope: event.currentTarget.dataset.id }, () => this.refresh());
   },
 
   editBudget() {

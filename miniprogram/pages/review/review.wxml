@@ -1,11 +1,20 @@
 <import src="/templates/chrome.wxml"/>
-<view class="page review-page page-enter">
+<view class="page review-page {{mode === 'year' ? 'year-mode' : ''}} page-enter">
   <template is="journal-header" data="{{chrome, profile}}"/>
 
   <block wx:if="{{report}}">
+  <view class="review-mode-switch glass-pill">
+    <button
+      wx:for="{{modeOptions}}"
+      wx:key="id"
+      class="{{mode === item.id ? 'active' : ''}}"
+      data-mode="{{item.id}}"
+      bindtap="switchMode"
+    >{{item.label}}</button>
+  </view>
   <view class="review-heading">
     <text class="review-kicker">生活回顾</text>
-    <text class="review-title">最近 7 天</text>
+    <text class="review-title">{{report.title}}</text>
     <text class="review-range">{{report.range.label}}</text>
     <text class="review-lead">零星记录汇在一起，就是这段时间真正留下的生活。</text>
   </view>
@@ -19,23 +28,23 @@
     <button data-kind="movie" bindtap="openModule" class="review-card movie-card">
       <text>{{report.totals.movies}}</text>
       <text>观影手记</text>
-      <text>本周推进 {{report.totals.episodes}} 集</text>
+      <text>{{report.scopeWord}}推进 {{report.totals.episodes}} 集</text>
     </button>
     <button data-kind="gym" bindtap="openModule" class="review-card training-card">
       <text>{{report.totals.workouts}}</text>
-      <text>训练次数</text>
+      <text>{{report.scopeWord}}训练</text>
       <text>{{report.totals.volume}} kg · {{report.totals.sets}} 组</text>
     </button>
     <button data-kind="ledger" bindtap="openModule" class="review-card ledger-card">
       <text>¥{{report.totals.balance}}</text>
-      <text>本周结余</text>
+      <text>{{report.scopeWord}}结余</text>
       <text>收入 ¥{{report.totals.income}} · 支出 ¥{{report.totals.expense}}</text>
     </button>
   </view>
 
   <view class="review-section glass">
     <view class="review-section-head">
-      <view><text>六个月趋势</text><text>不追求完美，只看变化</text></view>
+      <view><text>{{report.trendTitle}}</text><text>不追求完美，只看变化</text></view>
     </view>
     <view class="trend-block">
       <view class="trend-label"><text>训练容量</text><text>kg</text></view>

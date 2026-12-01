@@ -8,12 +8,24 @@ Page({
   data: {
     chrome: chromeMetrics(),
     profile: { name: '旅人', avatar: '旅' },
+    mode: 'week',
+    modeOptions: [
+      { id: 'week', label: '最近 7 天' },
+      { id: 'year', label: '全年回顾' }
+    ],
     report: null
   },
 
   onShow() {
+    this.loadReport();
+  },
+
+  loadReport() {
     const profile = store.getProfile();
-    const report = review.buildReview(store.sortedEntries());
+    const entries = store.sortedEntries();
+    const report = this.data.mode === 'year'
+      ? review.buildAnnualReview(entries)
+      : review.buildReview(entries);
     if (report.highlights.favoriteMoment) {
       report.highlights.favoriteMoment.cover = recordCover(report.highlights.favoriteMoment);
       report.highlights.favoriteMoment.notePreview = String(report.highlights.favoriteMoment.note || '一条值得珍藏的生活切片').slice(0, 80);
@@ -40,6 +52,12 @@ Page({
       profile: { ...profile, avatar: String(profile.name || '旅').slice(0, 1) },
       report
     });
+  },
+
+  switchMode(event) {
+    const mode = event.currentTarget.dataset.mode;
+    if (mode === this.data.mode) return;
+    this.setData({ mode }, () => this.loadReport());
   },
 
   openEntry(event) {

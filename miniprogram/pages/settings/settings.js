@@ -16,7 +16,9 @@ Page({
     apiEnabled: backend.enabled(),
     syncing: false,
     syncedAt: '',
-    syncCopy: '保存后自动同步，账本仅当前微信用户可访问'
+    syncCopy: '保存后自动同步，账本仅当前微信用户可访问',
+    mediaStorage: { count: 0, bytes: 0 },
+    mediaStorageText: '0 MB'
   },
 
   onShow() {
@@ -24,6 +26,12 @@ Page({
     this.setData({
       profile: { ...profile, avatar: String(profile.name || '旅').slice(0, 1) },
       stats: store.stats()
+    });
+    media.storageSummary().then(mediaStorage => {
+      this.setData({
+        mediaStorage,
+        mediaStorageText: `${(mediaStorage.bytes / 1024 / 1024).toFixed(1)} MB`
+      });
     });
   },
 
@@ -42,6 +50,10 @@ Page({
     if (backend.enabled()) {
       backend.updateMe({ nickname: name, planet: profile.planet }).catch(() => {});
     }
+  },
+
+  openPrivacy() {
+    wx.navigateTo({ url: '/pages/privacy/privacy' });
   },
 
   async syncNow() {

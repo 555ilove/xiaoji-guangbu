@@ -6,7 +6,8 @@
     "pages/library/library",
     "pages/editor/editor",
     "pages/detail/detail",
-    "pages/settings/settings"
+    "pages/settings/settings",
+    "pages/privacy/privacy"
   ],
   "window": {
     "navigationBarBackgroundColor": "#090d14",

@@ -171,7 +171,7 @@ async function wait(milliseconds) {
   assert.equal(bill.amountCents, 3560);
   assert.equal(bill.direction, 'expense');
   assert.equal(bill.title, '餐饮');
-  assert.equal(bill.localOnly, true);
+  assert.equal(bill.localOnly, false);
 
   const library = loadPage('miniprogram/pages/library/library.js');
   library.onShow();

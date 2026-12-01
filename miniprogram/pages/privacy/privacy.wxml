@@ -1,0 +1,38 @@
+<import src="/templates/chrome.wxml"/>
+<view class="page privacy-page page-enter">
+  <view class="sheet-surface">
+    <template is="sheet-header" data="{{title: '隐私与数据', chrome: chrome}}"/>
+    <view class="privacy-content">
+      <view class="privacy-intro">
+        <text>小迹光簿保存你的私人生活记录</text>
+        <text>页面说明当前版本实际使用和保存了哪些信息。</text>
+      </view>
+
+      <view class="privacy-section">
+        <text>账号与数据隔离</text>
+        <text>云函数使用当前微信 OpenID 识别用户。生活瞬间、观影、训练和账本都只查询当前用户自己的记录，其他微信用户无法通过小程序读取。</text>
+      </view>
+      <view class="privacy-section">
+        <text>云端保存</text>
+        <text>记录保存后会自动同步到微信云开发数据库。同步失败时，本机副本会保留并在后续进入小程序时重试。</text>
+      </view>
+      <view class="privacy-section">
+        <text>照片与视频</text>
+        <text>图片在保存前会压缩。内容保存在当前设备和你的私人云存储中。个人空间会显示本机媒体文件数量和占用空间。</text>
+      </view>
+      <view class="privacy-section">
+        <text>备份</text>
+        <text>剪贴板备份包含记录、元数据和账目，不包含实际照片与视频文件。请只在可信设备上使用备份文本。</text>
+      </view>
+      <view class="privacy-section">
+        <text>第三方影视资料</text>
+        <text>电影和剧集资料来自 TMDB，番剧资料与播出日程来自 Bangumi 公开资料。搜索时只发送作品名称，不发送个人手记内容。</text>
+      </view>
+      <view class="privacy-section">
+        <text>删除数据</text>
+        <text>删除记录会同时标记云端记录并清理相关媒体。个人空间中的“清除全部记录”会删除当前账号在当前环境中的记录。</text>
+      </view>
+      <view class="privacy-note-box">微信云开发平台的运维管理员仍可能按照平台规则访问云端基础设施。应用代码只能在普通小程序用户之间执行数据隔离。</view>
+    </view>
+  </view>
+</view>

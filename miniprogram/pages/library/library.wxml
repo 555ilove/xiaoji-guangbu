@@ -33,6 +33,16 @@
     </view>
   </view>
 
+  <view wx:if="{{activeFilter !== 'ledger'}}" class="time-scope-row">
+    <button
+      wx:for="{{timeScopes}}"
+      wx:key="id"
+      class="{{timeScope === item.id ? 'active' : ''}}"
+      data-id="{{item.id}}"
+      bindtap="chooseTimeScope"
+    >{{item.label}}</button>
+  </view>
+
   <view wx:if="{{activeFilter === 'ledger'}}" class="ledger-summary">
     <view class="ledger-heading">
       <picker mode="date" fields="month" value="{{billMonth}}" bindchange="chooseMonth"><view class="month-select">{{billMonth}}　⌄</view></picker>
@@ -58,10 +68,21 @@
         <text wx:if="{{monthBudget.set}}">已用 {{monthBudget.percent}}% · 剩余 ¥{{monthBudget.remaining}}</text>
         <text wx:else>尚未设置预算</text>
       </view>
-      <button bindtap="editBudget">{{monthBudget.set ? '¥' + monthBudget.amount : '设置'}}</button>
+      <button bindtap="editBudget">
+        <block wx:if="{{monthBudget.set}}">¥{{monthBudget.amount}}</block>
+        <block wx:else>设置</block>
+      </button>
     </view>
     <view wx:if="{{monthBudget.set}}" class="budget-track {{monthBudget.over ? 'over' : ''}}">
       <view style="width: {{monthBudget.percent}}%"></view>
+    </view>
+    <view wx:if="{{recurringRules.length}}" class="recurring-list">
+      <view class="recurring-list-head"><text>每月固定账目</text><text>{{recurringRules.length}} 项</text></view>
+      <view wx:for="{{recurringRules}}" wx:key="id" class="recurring-rule">
+        <text>{{item.day}} 日</text>
+        <text>{{item.category}}</text>
+        <text>{{item.direction === 'income' ? '+' : '−'}}¥{{item.amount}}</text>
+      </view>
     </view>
     <view wx:if="{{ledgerCategories.length}}" class="ledger-breakdown">
       <view class="breakdown-heading">

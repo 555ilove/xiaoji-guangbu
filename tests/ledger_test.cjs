@@ -49,6 +49,25 @@ assert.equal(budget.amount, '500.00');
 assert.equal(budget.remaining, '400.00');
 assert.equal(budget.percent, 20);
 
+const recurring = ledger.saveRecurringRule({
+  id: 'recurring_rent',
+  recurringId: 'recurring_rent',
+  title: '房租',
+  category: '居家',
+  direction: 'expense',
+  amountCents: 200000,
+  recurringDay: 10,
+  note: '每月房租'
+});
+const generated = ledger.materializeRecurring([], new Date('2026-12-15T09:00:00+08:00'));
+assert.equal(generated.length, 1);
+assert.equal(generated[0].date, '2026-12-10');
+assert.equal(generated[0].recurringId, recurring.id);
+assert.equal(
+  ledger.materializeRecurring(generated, new Date('2026-12-15T09:00:00+08:00')).length,
+  0
+);
+
 const customExpense = ledger.addCategory('expense', '宠物');
 assert.ok(customExpense.includes('宠物'));
 assert.ok(ledger.categoriesFor('expense').includes('宠物'));

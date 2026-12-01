@@ -16,15 +16,35 @@ function chooseMedia(count) {
   });
 }
 
-function saveOneFile(file) {
+function compressImage(filePath) {
+  if (!wx.compressImage) return Promise.resolve(filePath);
+  return new Promise(resolve => {
+    wx.compressImage({
+      src: filePath,
+      quality: 72,
+      success(result) {
+        resolve(result.tempFilePath || filePath);
+      },
+      fail() {
+        resolve(filePath);
+      }
+    });
+  });
+}
+
+async function saveOneFile(file) {
+  const rawType = file.fileType || file.type || 'image';
+  const isVideo = String(rawType).startsWith('video');
+  const source = isVideo
+    ? file.tempFilePath || file.filePath
+    : await compressImage(file.tempFilePath || file.filePath);
   return new Promise((resolve, reject) => {
     wx.saveFile({
-      tempFilePath: file.tempFilePath || file.filePath,
+      tempFilePath: source,
       success(result) {
-        const rawType = file.fileType || file.type || 'image';
         resolve({
           filePath: result.savedFilePath,
-          type: String(rawType).startsWith('video') ? 'video' : 'image',
+          type: isVideo ? 'video' : 'image',
           size: file.size || 0,
           duration: file.duration || 0
         });
@@ -65,9 +85,28 @@ function previewImages(attachments, current) {
   wx.previewImage({ urls, current });
 }
 
+function storageSummary() {
+  if (!wx.getSavedFileList) return Promise.resolve({ count: 0, bytes: 0 });
+  return new Promise(resolve => {
+    wx.getSavedFileList({
+      success(result) {
+        const files = result.fileList || [];
+        resolve({
+          count: files.length,
+          bytes: files.reduce((total, item) => total + (Number(item.size) || 0), 0)
+        });
+      },
+      fail() {
+        resolve({ count: 0, bytes: 0 });
+      }
+    });
+  });
+}
+
 module.exports = {
   chooseMedia,
   persistAttachments,
   removeFiles,
-  previewImages
+  previewImages,
+  storageSummary
 };

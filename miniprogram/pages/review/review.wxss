@@ -7,6 +7,31 @@
 .review-heading {
   padding: 18px 0 16px;
 }
+.review-mode-switch {
+  height:44px;
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:4px;
+  margin-top:14px;
+  padding:4px;
+  border-radius:999px;
+}
+.review-mode-switch button {
+  min-height:36px;
+  border-radius:999px;
+  color:#91a8b5;
+  font-size:12px;
+}
+.review-mode-switch button.active {
+  background:linear-gradient(180deg,#fff,#e6eff6);
+  color:#091018;
+  font-weight:650;
+}
+.review-page.year-mode .trend-bars {
+  grid-template-columns:repeat(12,42px);
+  overflow-x:auto;
+  padding-bottom:5px;
+}
 .review-kicker,.review-title,.review-range,.review-lead { display: block; }
 .review-kicker { color:#76d7ff; font-size:13px; font-weight:650; }
 .review-title { margin-top:5px; color:#f7fbff; font-size:30px; font-weight:720; }

@@ -26,9 +26,9 @@ function compactNumber(value) {
   return String(Math.round(number));
 }
 
-function monthlyTrend(entries, reference = new Date()) {
+function monthlyTrend(entries, reference = new Date(), count = 6) {
   const months = [];
-  for (let offset = 5; offset >= 0; offset -= 1) {
+  for (let offset = count - 1; offset >= 0; offset -= 1) {
     const date = new Date(reference.getFullYear(), reference.getMonth() - offset, 1);
     const key = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
     const monthEntries = entries.filter(entry => String(entry.date || '').slice(0, 7) === key);
@@ -110,6 +110,10 @@ function buildReview(entries, reference = new Date()) {
     .sort((left, right) => String(left.nextAirAt).localeCompare(String(right.nextAirAt)))[0] || null;
 
   return {
+    mode: 'week',
+    title: '最近 7 天',
+    trendTitle: '六个月趋势',
+    scopeWord: '本周',
     range: { from, to, label: `${from.slice(5).replace('-', '月')}日 — ${to.slice(5).replace('-', '月')}日` },
     totals: {
       moments: moments.length,
@@ -132,8 +136,65 @@ function buildReview(entries, reference = new Date()) {
   };
 }
 
+function buildAnnualReview(entries, reference = new Date()) {
+  const year = reference.getFullYear();
+  const from = `${year}-01-01`;
+  const to = `${year}-12-31`;
+  const yearly = entries.filter(entry => inRange(entry, from, to));
+  const moments = yearly.filter(entry => entry.kind === 'moment');
+  const movies = yearly.filter(entry => entry.kind === 'movie');
+  const workouts = yearly.filter(entry => entry.kind === 'gym');
+  const bills = yearly.filter(entry => entry.kind === 'ledger');
+  const annualLedger = bills.reduce((result, entry) => {
+    const cents = Number(entry.amountCents) || 0;
+    if (entry.direction === 'income') result.incomeCents += cents;
+    if (entry.direction === 'expense') result.expenseCents += cents;
+    return result;
+  }, { incomeCents: 0, expenseCents: 0 });
+  const totals = {
+    income: ledger.money(annualLedger.incomeCents),
+    expense: ledger.money(annualLedger.expenseCents),
+    balance: ledger.money(annualLedger.incomeCents - annualLedger.expenseCents)
+  };
+  const favoriteMoment = moments.filter(entry => entry.favorite).slice(-1)[0]
+    || moments[moments.length - 1]
+    || null;
+  const latestWorkout = workouts.slice().sort((left, right) => (
+    `${right.date}${right.time || ''}`.localeCompare(`${left.date}${left.time || ''}`)
+  ))[0] || null;
+  const follow = yearly
+    .filter(entry => entry.kind === 'movie' && ['在看', '追更中'].includes(entry.status) && entry.nextAirAt)
+    .sort((left, right) => String(left.nextAirAt).localeCompare(String(right.nextAirAt)))[0] || null;
+  return {
+    mode: 'year',
+    title: `${year} 年`,
+    trendTitle: '十二个月趋势',
+    scopeWord: '全年',
+    range: { from, to, label: `${year} 年 1 月 1 日 — 12 月 31 日` },
+    totals: {
+      moments: moments.length,
+      favorites: moments.filter(entry => entry.favorite).length,
+      media: moments.reduce((sum, entry) => sum + (entry.attachments || []).length, 0),
+      movies: movies.length,
+      episodes: movies.reduce((sum, entry) => sum + (Number(entry.episode) || 0), 0),
+      workouts: workouts.length,
+      volume: workouts.reduce((sum, entry) => sum + Number(entry.summary && entry.summary.volume || 0), 0),
+      sets: workouts.reduce((sum, entry) => sum + Number(entry.summary && entry.summary.sets || 0), 0),
+      minutes: workouts.reduce((sum, entry) => sum + Number(entry.minutes) || 0, 0),
+      distance: workouts.reduce((sum, entry) => sum + Number(entry.distance) || 0, 0),
+      income: totals.income,
+      expense: totals.expense,
+      balance: totals.balance
+    },
+    trends: monthlyTrend(entries, reference, 12),
+    records: strongestRecords(yearly),
+    highlights: { favoriteMoment, latestWorkout, follow }
+  };
+}
+
 module.exports = {
   buildReview,
+  buildAnnualReview,
   monthlyTrend,
   strongestRecords
 };

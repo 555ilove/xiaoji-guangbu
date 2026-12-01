@@ -57,6 +57,13 @@
       </view>
       <text class="chevron">›</text>
     </button>
+    <button class="settings-row" bindtap="openPrivacy">
+      <view>
+        <text>隐私与数据说明</text>
+        <text>查看账号隔离、云存储和媒体处理方式</text>
+      </view>
+      <text class="chevron">›</text>
+    </button>
     <view class="backup-warning">剪贴板备份包含账目。云同步会保存账本，并按当前微信 OpenID 与其他用户严格隔离。</view>
   </view>
 
@@ -83,6 +90,13 @@
     <view><text>微信云开发</text><text>{{cloudEnabled ? '已配置' : '未配置'}}</text></view>
     <view><text>统一后端服务</text><text>{{apiEnabled ? '已配置' : '未配置'}}</text></view>
     <view><text>影视目录接口</text><text>{{apiEnabled ? '可切换真实目录' : '演示资料'}}</text></view>
+  </view>
+
+  <view class="section-title"><text>本机媒体占用</text></view>
+  <view class="runtime-card">
+    <view><text>已保存文件</text><text>{{mediaStorage.count}} 份</text></view>
+    <view><text>占用空间</text><text>{{mediaStorageText}}</text></view>
+    <view><text>图片处理</text><text>保存前自动压缩</text></view>
   </view>
 
   <view class="privacy-note">
